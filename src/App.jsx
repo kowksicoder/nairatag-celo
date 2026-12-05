@@ -6526,7 +6526,7 @@ function ArcAppShell() {
                     onClick={() => setMainTab('pay')}
                   >
                     <div className="ref-action-icon-circle icon-circle-swap"><Send size={16} /></div>
-                    <span className="ref-action-title">Send ₦Tag</span>
+                    <span className="ref-action-title">A2A Swap</span>
                   </button>
 
                   {/* Card 5: Rewards */}
