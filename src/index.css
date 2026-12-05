@@ -7767,10 +7767,10 @@ body:has(.main-content-wrapper.chat-mode) #root {
   color: #9CA3AF;
 }
 
-/* 3x2 Quick Actions Grid - Compact & Sleek */
+/* Quick Actions Grid - Compact & Sleek */
 .ref-action-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 2px;
   width: 100%;
   margin-bottom: 4px;

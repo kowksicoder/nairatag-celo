@@ -85,7 +85,6 @@ import {
   AtSign,
   Zap,
   Briefcase,
-  Phone,
   Plus,
   Home,
   Users,

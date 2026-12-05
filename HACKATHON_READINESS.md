@@ -213,16 +213,15 @@ Classification Categories:
 - **Demo Readiness:** **High**. Interactive 1-click test bench, live `/api/self-gated-service` endpoint, trust filters, and live Celo Mainnet contract reads.
 
 ### Track 4: Altana Agent Wallets
-- **Status:** `VERIFIED API`
-- **What is Live Today:**
-  - Direct integration with `@altananetwork/sdk v1.1.0` configured for Celo Mainnet (`Chain ID: 42220`) and keystore `0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c`.
-  - Counterfactual Altana smart agent wallet address derivation.
-  - Scoped session policy construction with daily limits in cNGN and USD₮.
-  - Headless passkey signer integration and WebAuthn validation.
-  - 1-click on-chain session revocation control in the Agent Profile modal.
-- **What is Simulated:**
-  - On-chain relaying of the session grant transaction (`client.grantSession`) uses local signer serialization in test mode.
-- **Demo Readiness:** **High**. Demonstrates smart account derivation, session budget enforcement, and 1-click revocation.
+- **Status:** Local SDK lifecycle attribution patch applied; mainnet flow not yet verified.
+- **Implemented:**
+  - Pins @altananetwork/sdk 1.2.0 and applies a reproducible postinstall patch that tags grant/revoke relay call legs using the configured app code.
+  - Refuses lifecycle relay legs when no call can carry the attribution suffix.
+  - Checks at runtime that the patched SDK is present before enabling Celo mainnet Altana operations.
+- **Still to verify:**
+  - A tagged Celo mainnet session grant and Keystore record.
+  - A tagged revoke transaction and an agent action rejected after revocation.
+- **Demo readiness:** Not verified until those onchain checks are captured.
 
 ---
 

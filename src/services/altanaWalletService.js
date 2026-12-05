@@ -1,7 +1,7 @@
 /**
  * @file altanaWalletService.js
  * @description Production Altana Smart Agentic Wallet & On-Chain Session Key Delegation Service for Celo Mainnet (Chain ID 42220).
- * Built with @altananetwork/sdk v1.1.0 and Viem.
+ * Built with @altananetwork/sdk v1.2.0 and Viem.
  * 
  * Strict Architectural Principles:
  * 1. Your Tag is Your Agent: The user designates an agent (e.g. ₦nairatag) and grants it a scoped, time-bounded session key.
@@ -36,10 +36,11 @@ import {
   isAddress,
   parseUnits,
   formatUnits,
-  concat,
   toHex,
   stringToHex,
   keccak256,
+  createPublicClient,
+  http,
 } from 'viem';
 import {
   celoMainnet,
@@ -49,6 +50,15 @@ import {
   CELO_CNGN_ADDRESS,
 } from '../config/celo.js';
 import { publicClient } from './celoPayment.js';
+
+const celoSepoliaPublicClient = createPublicClient({
+  chain: CELO_SEPOLIA.chain,
+  transport: http(CELO_SEPOLIA.publicRpcUrl),
+});
+
+function getAltanaPublicClient(chainId) {
+  return chainId === ALTANA_CELO_SEPOLIA_CHAIN_ID ? celoSepoliaPublicClient : publicClient;
+}
 
 export const ALTANA_CELO_CHAIN_ID = 42220;
 export const ALTANA_CELO_SEPOLIA_CHAIN_ID = 11142220;
@@ -111,17 +121,25 @@ let cachedAltanaClient = null;
 
 /**
  * Initializes or retrieves the singleton Altana client configured for Celo.
- * 
+ *
  * @param {Object} [options]
  * @param {boolean} [options.testnet=false] - Target Celo Sepolia if true, Celo Mainnet if false.
  * @param {boolean} [options.enableAgentIdentity=false] - Auto-register ERC-8004 identity on first action.
+ * @param {boolean} [options.attribution=true] - Use the SDK suffix; false is for calls tagged manually.
  * @returns {Object} Altana Client instance
  */
 export function initializeAltanaClient(options = {}) {
-  const { testnet = false, enableAgentIdentity = false } = options;
+  const { testnet = false, enableAgentIdentity = false, attribution = true } = options;
   const targetNetwork = testnet ? CELO_SEPOLIA : CELO;
 
-  if (cachedAltanaClient && cachedAltanaClient._networkConfig?.chainId === targetNetwork.chainId) {
+  if (
+    cachedAltanaClient &&
+    cachedAltanaClient._networkConfig?.chainId === targetNetwork.chainId &&
+    cachedAltanaClient._attributionEnabled === attribution
+  ) {
+    if (!testnet && attribution && cachedAltanaClient.__nairatagSessionAttribution !== true) {
+      throw new Error("Tagged Altana session support is missing; refusing Celo mainnet wallet operations.");
+    }
     return cachedAltanaClient;
   }
 
@@ -130,11 +148,17 @@ export function initializeAltanaClient(options = {}) {
     defaultChainId: targetNetwork.chainId,
     agentIdentity: enableAgentIdentity ? {
       name: 'NairaTag Delegated Agent',
-      description: 'Autonomous commerce agent authorized via Altana Smart Agentic Wallet on Celo.',
+      description: 'Autonomous commerce agent authorized via Altana Smart Wallet on Celo.',
     } : false,
+    ...(attribution ? { appCode: [CELO_ATTRIBUTION_TAG] } : { attribution: false }),
   });
 
+  if (!testnet && attribution && client.__nairatagSessionAttribution !== true) {
+    throw new Error("Tagged Altana session support is missing; refusing Celo mainnet wallet operations.");
+  }
+
   client._networkConfig = targetNetwork;
+  client._attributionEnabled = attribution;
   cachedAltanaClient = client;
   return client;
 }
@@ -610,6 +634,7 @@ export async function grantAgentSession({
     throw new Error('Valid session policy (permissions & expiry) is required.');
   }
 
+
   // Generate dedicated agent session signer if none provided
   const agentSigner = sessionSigner || createPrivateKeySigner();
 
@@ -741,16 +766,34 @@ export async function executeAgentAction({
     }
   }
 
-  // 2. Append ERC-8021 Hackathon Attribution Suffix if Calldata is present
+  // Every Celo action must carry the configured attribution suffix.
+  if (!appendAttribution) {
+    throw new Error('Untagged Altana actions are disabled on Celo.');
+  }
+
   let executableData = calldata;
-  if (appendAttribution && executableData !== '0x') {
-    if (!executableData.toLowerCase().endsWith(CELO_ATTRIBUTION_SUFFIX.slice(2).toLowerCase())) {
-      executableData = concat([executableData, CELO_ATTRIBUTION_SUFFIX]);
+  const suffixBytes = CELO_ATTRIBUTION_SUFFIX.slice(2);
+  if (executableData.toLowerCase().endsWith(suffixBytes.toLowerCase())) {
+    executableData = executableData.slice(0, -suffixBytes.length) || '0x';
+  }
+
+  // ERC-8021 bytes change an empty call to a contract from receive() to fallback().
+  // For a plain native transfer, tag the call manually because SDK 1.2.0 leaves
+  // empty-calldata session calls untouched. The SDK adds appCode to data-bearing calls.
+  const manualTagTransfer = executableData === '0x';
+  if (manualTagTransfer) {
+    const targetCode = await getAltanaPublicClient(chainId).getCode({ address: targetAddr });
+    if (targetCode && targetCode !== '0x') {
+      throw new Error('Refusing an empty-calldata call to a contract: adding the attribution suffix would change receive/fallback behavior.');
     }
+    executableData = CELO_ATTRIBUTION_SUFFIX;
   }
 
   // 3. Dispatch Execution through Altana Client using Session Signer ONLY
-  const client = initializeAltanaClient({ testnet: chainId === ALTANA_CELO_SEPOLIA_CHAIN_ID });
+  const client = initializeAltanaClient({
+    testnet: chainId === ALTANA_CELO_SEPOLIA_CHAIN_ID,
+    attribution: !manualTagTransfer,
+  });
 
   const executeResult = await client.execute({
     session,
@@ -838,6 +881,7 @@ export async function revokeAgentSession({
   if (!sessionOrPublicKey) {
     throw new Error('Session object or registered public key is required to revoke.');
   }
+
 
   const client = initializeAltanaClient({ testnet: chainId === ALTANA_CELO_SEPOLIA_CHAIN_ID });
 

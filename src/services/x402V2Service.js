@@ -215,6 +215,21 @@ export function buildX402V2PaymentRequiredResponse({
       mimeType,
     },
     accepts: cleanAccepts,
+    extensions: {
+      'builder-code': {
+        info: { a: CELO_ATTRIBUTION_TAG },
+        schema: {
+          '$schema': 'https://json-schema.org/draft/2020-12/schema',
+          type: 'object',
+          properties: {
+            a: { type: 'string', pattern: '^[a-z0-9_]{1,32}$', description: 'App builder code' },
+            w: { type: 'string', pattern: '^[a-z0-9_]{1,32}$', description: 'Facilitator wallet builder code' },
+            s: { type: 'array', items: { type: 'string', pattern: '^[a-z0-9_]{1,32}$' }, description: 'Service builder codes' },
+          },
+          additionalProperties: false,
+        },
+      },
+    },
   };
 
   return {
@@ -311,9 +326,38 @@ export async function verifyAndSettleX402V2Payment({
   }
 
   const client = facilitatorClient || createCeloFacilitatorClient({ network });
+  const echoedAppCode = paymentPayload.extensions?.['builder-code']?.info?.a;
+  if (echoedAppCode != null && echoedAppCode !== CELO_ATTRIBUTION_TAG) {
+    throw new Error('x402 payment app-code does not match this Celo hackathon entry.');
+  }
+  const settlementPayload = {
+    ...paymentPayload,
+    extensions: {
+      ...paymentPayload.extensions,
+      'builder-code': {
+        ...paymentPayload.extensions?.['builder-code'],
+        info: {
+          ...paymentPayload.extensions?.['builder-code']?.info,
+          a: CELO_ATTRIBUTION_TAG,
+        },
+      },
+    },
+  };
 
-  // 1. Verify signature, scheme, asset, and amount with facilitator
-  const verifyResult = await client.verify(paymentPayload, paymentRequirements);
+  // Celo x402 settlements are submitted by the hosted facilitator. Do not send
+  // an untagged settlement when that facilitator lacks builder-code support.
+  if (typeof client.getSupported !== 'function') {
+    throw new Error('Cannot verify Celo facilitator builder-code support; x402 settlement was not submitted.');
+  }
+  const capabilities = await client.getSupported();
+  const supportsBuilderCode = capabilities?.extensions?.includes('builder-code')
+    || capabilities?.kinds?.some((kind) => kind.extra?.extensions?.includes('builder-code'));
+  if (!supportsBuilderCode) {
+    throw new Error('Celo facilitator does not advertise x402 builder-code support; refusing an untagged settlement.');
+  }
+
+  // 1. Verify signature, scheme, and amount with the facilitator
+  const verifyResult = await client.verify(settlementPayload, paymentRequirements);
   if (!verifyResult?.isValid) {
     throw new Error(verifyResult?.invalidReason || 'Facilitator rejected x402 payment authorization.');
   }
@@ -329,7 +373,7 @@ export async function verifyAndSettleX402V2Payment({
   }
 
   // 3. Settle on-chain via Celo facilitator (never claim success prior to settlement)
-  const settleResult = await client.settle(paymentPayload, paymentRequirements);
+  const settleResult = await client.settle(settlementPayload, paymentRequirements);
   if (!settleResult?.success || !settleResult?.transaction) {
     throw new Error(settleResult?.errorReason || 'Celo x402 facilitator settlement failed.');
   }

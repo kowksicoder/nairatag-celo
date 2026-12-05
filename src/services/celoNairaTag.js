@@ -1,5 +1,5 @@
-import { decodeEventLog, encodeFunctionData, isAddress, parseAbiItem } from 'viem';
-import { CELO_NAIRATAG_REGISTRY_ADDRESS, CELO_NAIRATAG_RESOLVER_ADDRESS } from '../config/celo.js';
+import { concat, decodeEventLog, encodeFunctionData, isAddress, parseAbiItem } from 'viem';
+import { CELO_ATTRIBUTION_SUFFIX, CELO_NAIRATAG_REGISTRY_ADDRESS, CELO_NAIRATAG_RESOLVER_ADDRESS } from '../config/celo.js';
 import { activeCeloChain, getEthereumProvider, publicClient, switchOrAddCeloNetwork } from './celoPayment.js';
 import { createAgentDraft } from './agentLifecycleService.js';
 
@@ -91,11 +91,12 @@ export async function claimCeloNairaTag({ rawTag, walletAddress }) {
   const status = await checkCeloTagAvailability(cleanTag, walletAddress);
   if (!status.available) throw new Error(status.reason || 'This NairaTag cannot be claimed.');
 
-  const data = encodeFunctionData({
+  const claimCalldata = encodeFunctionData({
     abi: CELO_NAIRATAG_ABI,
     functionName: 'claim',
     args: [cleanTag, CELO_NAIRATAG_RESOLVER_ADDRESS],
   });
+  const data = concat([claimCalldata, CELO_ATTRIBUTION_SUFFIX]);
 
   // Pre-fetch gas & gasPrice via publicClient (forno.celo.org) so the browser wallet's RPC isn't rate-limited on eth_getBlockByNumber
   const [estimatedGas, gasPrice] = await Promise.all([

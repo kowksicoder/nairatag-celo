@@ -22,6 +22,7 @@ import {
   padHex,
   parseAbi,
   encodeFunctionData,
+  concat,
   keccak256,
   stringToHex,
   createPublicClient,
@@ -29,6 +30,7 @@ import {
 } from 'viem';
 import { publicClient, getEthereumProvider } from './celoPayment.js';
 import {
+  CELO_ATTRIBUTION_SUFFIX,
   CELO_ERC8004_IDENTITY_REGISTRY,
 } from '../config/celo.js';
 
@@ -894,7 +896,7 @@ export async function setSelfAgentURI({ agentId, agentURI, fromAddress }) {
     params: [{
       from: getAddress(sender),
       to: SELF_REGISTRY_CELO_MAINNET,
-      data,
+      data: concat([data, CELO_ATTRIBUTION_SUFFIX]),
     }],
   });
 
