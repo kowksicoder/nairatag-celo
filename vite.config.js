@@ -4,6 +4,7 @@ import path from 'node:path';
 import circleHandler from './api/circle.js';
 import agentIdentitiesHandler from './api/agent-identities.js';
 import agentCardHandler from './api/agent-card.js';
+import servicesX402Handler from './api/services-x402.js';
 
 const circleApiPlugin = {
   name: 'circle-api-dev',
@@ -60,12 +61,46 @@ function mountCircleHandler(server) {
       Promise.resolve(agentIdentitiesHandler(req, res)).catch(next);
     });
   });
+
+  for (const routeName of ['agent-vault', 'tickets']) {
+    server.middlewares.use(`/api/${routeName}`, (req, res, next) => {
+      const url = new URL(req.url || '/', 'http://localhost');
+      req.query = { ...Object.fromEntries(url.searchParams.entries()), route: routeName };
+      if (typeof res.status !== 'function') {
+        res.status = (code) => { res.statusCode = code; return res; };
+      }
+      if (typeof res.json !== 'function') {
+        res.json = (data) => {
+          if (!res.headersSent) res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(data));
+          return res;
+        };
+      }
+      const chunks = [];
+      req.on('data', (chunk) => chunks.push(chunk));
+      req.on('end', () => {
+        if (chunks.length > 0) {
+          try {
+            req.body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          } catch {
+            req.body = Buffer.concat(chunks).toString('utf8');
+          }
+        }
+        Promise.resolve(servicesX402Handler(req, res)).catch(next);
+      });
+    });
+  }
 }
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   if (!process.env.CIRCLE_API_KEY && env.CIRCLE_API_KEY) {
     process.env.CIRCLE_API_KEY = env.CIRCLE_API_KEY;
+  }
+  for (const key of [
+    'AGENT_VAULT_API_KEY',
+  ]) {
+    if (!process.env[key] && env[key]) process.env[key] = env[key];
   }
 
   return {
