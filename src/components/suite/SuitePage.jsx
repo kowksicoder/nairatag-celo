@@ -1131,7 +1131,7 @@ export default function SuitePage() {
           )}
         </main>
 
-        {/* RIGHT PANE: Selected Agent Profile & Agent Suites Showcase */}
+        {/* RIGHT PANE: Selected Agent Profile & Details */}
         {showRightPanel && (
           <aside className={`suite-right ${mobileView === 'suites' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}>
             <div>
@@ -1141,24 +1141,23 @@ export default function SuitePage() {
                   borderRadius: 16,
                   border: '1px solid #e2e8f0',
                   background: '#ffffff',
-                  padding: 14,
-                  marginBottom: 14,
+                  padding: 16,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <AgentAvatar agent={selectedAgent} size="lg" />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                      <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
                         {selectedAgent.name}
                       </span>
                       <img
                         src="/verified-badge.png"
                         alt="Verified"
-                        style={{ width: 14, height: 14, objectFit: 'contain' }}
+                        style={{ width: 15, height: 15, objectFit: 'contain' }}
                       />
                     </div>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                    <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
                       {selectedAgent.subtitle}
                     </div>
                   </div>
@@ -1169,154 +1168,29 @@ export default function SuitePage() {
                     display: 'grid',
                     gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                     gap: 8,
-                    marginTop: 12,
-                    paddingTop: 12,
+                    marginTop: 14,
+                    paddingTop: 14,
                     borderTop: '1px solid #f1f5f9',
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Earnings</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>Earnings</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#10b981' }}>
                       {selectedAgent.earnings || '₦245,000'}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Tasks</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>Tasks</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
                       {selectedAgent.tasksCount || '142'}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Rating</div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>Rating</div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
                       {selectedAgent.rating || '4.9 ★'}
                     </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Hero Banner Carousel (3 slides) */}
-              {(() => {
-                const slide = HERO_SLIDES[heroSlide];
-                return (
-                  <div className="suite-hero" style={{ background: slide.bg }}>
-                    <div style={{ position: 'relative', zIndex: 1, maxWidth: 210 }}>
-                      <h2 className="suite-hero-title">
-                        {slide.title} <span style={{ color: slide.accentColor }}>{slide.accent}</span>
-                      </h2>
-                      <p className="suite-hero-sub">{slide.sub}</p>
-                      <a
-                        href={slide.href}
-                        className="suite-hero-cta"
-                        style={{ background: slide.accentColor }}
-                      >
-                        {slide.cta}
-                      </a>
-                    </div>
-                    <div className="suite-hero-mascot" style={{ color: slide.accentColor }}>
-                      {slide.badge}
-                    </div>
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        display: 'flex',
-                        gap: 6,
-                        marginTop: 14,
-                      }}
-                    >
-                      {HERO_SLIDES.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setHeroSlide(idx)}
-                          aria-label={`Slide ${idx + 1}`}
-                          style={{
-                            width: idx === heroSlide ? 18 : 6,
-                            height: 6,
-                            borderRadius: 9999,
-                            border: 'none',
-                            padding: 0,
-                            cursor: 'pointer',
-                            background: idx === heroSlide ? slide.accentColor : 'rgba(15,23,42,0.2)',
-                            transition: 'all 0.2s ease',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Your Agent Suites Grid */}
-              <div className="suite-section-head">
-                <h3>Your Agent Suites</h3>
-                <a href="/agents">See all →</a>
-              </div>
-
-              <div className="suite-grid">
-                {SUITE_AGENTS.slice(0, 8).map((agent) => {
-                  const isSelected = agent.id === selectedAgentId;
-                  return (
-                    <button
-                      key={agent.id}
-                      type="button"
-                      onClick={() => setSelectedAgentId(agent.id)}
-                      className={`suite-grid-card ${isSelected ? 'suite-grid-card--active' : ''}`}
-                    >
-                      <AgentAvatar agent={agent} size="md" />
-                      <span className="suite-grid-label">{agent.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Quick Actions (Mobile Suites View) */}
-            <div className="suite-mobile-only" style={{ marginTop: 18 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Quick Actions</div>
-              <div className="suite-grid">
-                {[
-                  { label: 'Claim Your Tag', color: '#FF2D55', href: '/claim#claim', Icon: Sparkles },
-                  { label: 'Launch Agent', color: '#7C5CFC', href: '/agents#agents', Icon: Bot },
-                  { label: 'Create Task', color: '#10B981', href: '/tasks#tasks', Icon: CheckSquare },
-                  { label: 'Top Up Wallet', color: '#2563EB', href: '/pay#pay', Icon: Wallet },
-                ].map((qa) => {
-                  const QIcon = qa.Icon;
-                  return (
-                    <button
-                      key={qa.label}
-                      type="button"
-                      onClick={() => {
-                        setActiveModule({ id: qa.label, href: qa.href, name: qa.label, preview: qa.label, color: qa.color, Icon: QIcon });
-                        setMobileView('chat');
-                      }}
-                      className="suite-grid-card"
-                    >
-                      <div className="suite-avatar suite-avatar--sm" style={{ backgroundColor: qa.color }}>
-                        <QIcon size={15} />
-                      </div>
-                      <span className="suite-grid-label">{qa.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Bottom Status Cards */}
-            <div className="suite-status-grid">
-              <div className="suite-status-card">
-                <span className="suite-dot suite-dot--green" />
-                <div>
-                  <div className="suite-status-title">All Systems Online</div>
-                  <div className="suite-status-sub">Last updated: 9:41 AM</div>
-                </div>
-              </div>
-              <div className="suite-status-card">
-                <TrendingUp size={18} color="#10b981" />
-                <div>
-                  <div className="suite-status-title">1.2k+</div>
-                  <div className="suite-status-sub">Active Agents</div>
                 </div>
               </div>
             </div>
