@@ -375,23 +375,6 @@ export default function SuitePage() {
   });
   const [followCounts, setFollowCounts] = useState({});
 
-  useEffect(() => {
-    let mounted = true;
-    if (!selectedAgent?.id) return;
-    getCeloAgentFollowState(selectedAgent.id, walletAddress)
-      .then((res) => {
-        if (!mounted || !res) return;
-        setFollowCounts((prev) => ({ ...prev, [selectedAgent.id]: res.followerCount }));
-        if (res.following) {
-          setFollowedIds((prev) => (prev.includes(selectedAgent.id) ? prev : [...prev, selectedAgent.id]));
-        }
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, [selectedAgent?.id, walletAddress]);
-
   const toggleFollow = async (agent) => {
     const id = typeof agent === 'string' ? agent : agent.id;
     const tag = typeof agent === 'string' ? agent : agent.name;
@@ -540,6 +523,23 @@ export default function SuitePage() {
     () => allAgents.find((a) => a.id === selectedAgentId) || allAgents[0],
     [allAgents, selectedAgentId]
   );
+
+  useEffect(() => {
+    let mounted = true;
+    if (!selectedAgent?.id) return;
+    getCeloAgentFollowState(selectedAgent.id, walletAddress)
+      .then((res) => {
+        if (!mounted || !res) return;
+        setFollowCounts((prev) => ({ ...prev, [selectedAgent.id]: res.followerCount }));
+        if (res.following) {
+          setFollowedIds((prev) => (prev.includes(selectedAgent.id) ? prev : [...prev, selectedAgent.id]));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [selectedAgent?.id, walletAddress]);
 
   const filteredAgents = useMemo(() => {
     if (agentFilter === 'apps') return [];
