@@ -580,7 +580,7 @@ export default function SuitePage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeMessages.length, selectedAgentId]);
 
-  const handleSend = (e) => {
+  const handleSend = async (e) => {
     e.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed) return;
@@ -590,17 +590,43 @@ export default function SuitePage() {
       role: 'user',
       text: trimmed,
     };
+
+    setCustomMessages((prev) => ({
+      ...prev,
+      [selectedAgent.id]: [...(prev[selectedAgent.id] || []), userMsg],
+    }));
+    setInputValue('');
+    setMentionQuery(null);
+
+    let replyText = `Got it — ${selectedAgent.name} is processing "${trimmed}" on Celo Mainnet.`;
+    if (selectedAgent.endpointUrl) {
+      try {
+        const resp = await fetch(selectedAgent.endpointUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: trimmed, agentTag: selectedAgent.name }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data?.reply || data?.message) {
+            replyText = data.reply || data.message;
+          }
+        }
+      } catch {
+        // Fallback to local response if external endpoint is unreachable
+      }
+    }
+
     const replyMsg = {
       id: `a-${Date.now() + 1}`,
       role: 'agent',
-      text: `Got it — ${selectedAgent.name} is processing "${trimmed}" on Celo Mainnet.`,
+      text: replyText,
     };
 
     setCustomMessages((prev) => ({
       ...prev,
-      [selectedAgent.id]: [...(prev[selectedAgent.id] || []), userMsg, replyMsg],
+      [selectedAgent.id]: [...(prev[selectedAgent.id] || []), replyMsg],
     }));
-    setInputValue('');
   };
 
   return (
@@ -682,6 +708,7 @@ export default function SuitePage() {
                     { label: 'Tasks', href: '/tasks#tasks' },
                     { label: 'Bookings', href: '/bookings#bookings' },
                     { label: 'Agents', href: '/agents#agents' },
+                    { label: 'Onboard Agent', href: '/onboard' },
                     { label: 'Chat', href: '/chat#chat' },
                     { label: 'Profile', href: '/profile#profile' },
                   ].map((item) => (
