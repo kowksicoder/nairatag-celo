@@ -359,6 +359,7 @@ export default function SuitePage() {
   const [suiteTheme, setSuiteTheme] = useState('light');
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [profileModalAgent, setProfileModalAgent] = useState(null);
+  const [activeStatTab, setActiveStatTab] = useState('tasks'); // 'tasks' | 'connections' | 'users' | 'rating'
   const [heroSlide, setHeroSlide] = useState(0);
 
   const HERO_SLIDES = [
@@ -1217,30 +1218,49 @@ export default function SuitePage() {
                 </div>
               </div>
 
-              {/* 3-Column Stats Bar */}
+              {/* 4-Column Interactive Stats Tabs */}
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
                   borderRadius: 14,
                   border: '1px solid #e2e8f0',
                   background: '#ffffff',
-                  padding: '10px 8px',
+                  padding: 4,
+                  gap: 4,
                   textAlign: 'center',
                 }}
               >
-                <div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{selectedAgent.tasksCount || '128'}</div>
-                  <div style={{ fontSize: 11, color: '#64748b' }}>Tasks</div>
-                </div>
-                <div style={{ borderLeft: '1px solid #f1f5f9', borderRight: '1px solid #f1f5f9' }}>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{selectedAgent.connections || '42'}</div>
-                  <div style={{ fontSize: 11, color: '#64748b' }}>Connections</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>★ {selectedAgent.rating || '4.9'}</div>
-                  <div style={{ fontSize: 11, color: '#64748b' }}>Rating</div>
-                </div>
+                {[
+                  { id: 'tasks', value: selectedAgent.tasksCount || '128', label: 'Tasks' },
+                  { id: 'connections', value: selectedAgent.connections || '42', label: 'Connections' },
+                  { id: 'users', value: selectedAgent.usersCount || '1.4k', label: 'Users' },
+                  { id: 'rating', value: `★ ${selectedAgent.rating || '4.9'}`, label: 'Rating' },
+                ].map((stat) => {
+                  const isActive = activeStatTab === stat.id;
+                  return (
+                    <button
+                      key={stat.id}
+                      type="button"
+                      onClick={() => setActiveStatTab(stat.id)}
+                      style={{
+                        border: 'none',
+                        borderRadius: 10,
+                        padding: '8px 4px',
+                        background: isActive ? '#ffeff2' : 'transparent',
+                        cursor: 'pointer',
+                        transition: 'background 0.15s ease',
+                      }}
+                    >
+                      <div style={{ fontSize: 13.5, fontWeight: 800, color: isActive ? '#ff2d55' : '#0f172a' }}>
+                        {stat.value}
+                      </div>
+                      <div style={{ fontSize: 10.5, color: isActive ? '#ff2d55' : '#64748b', fontWeight: isActive ? 600 : 400 }}>
+                        {stat.label}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Action Rows */}
