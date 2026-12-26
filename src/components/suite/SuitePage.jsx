@@ -336,6 +336,7 @@ export default function SuitePage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [agentFilter, setAgentFilter] = useState('all'); // 'all' | 'claimed' | 'verified' | 'apps'
   const [suiteTheme, setSuiteTheme] = useState('light');
+  const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [heroSlide, setHeroSlide] = useState(0);
 
   const HERO_SLIDES = [
@@ -534,9 +535,7 @@ export default function SuitePage() {
 
         {/* LEFT SIDEBAR: Agents Listing */}
         <aside
-          className={`suite-sidebar fixed inset-y-0 left-0 z-40 flex w-[290px] shrink-0 flex-col border-r border-slate-200/80 bg-[#FAFAFB] transition-transform duration-200 lg:static lg:translate-x-0 ${
-            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`suite-sidebar ${mobileView === 'list' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}
         >
           {/* Brand Header + App Menu Dropdown */}
           <div className="suite-sidebar-header">
@@ -767,6 +766,7 @@ export default function SuitePage() {
                     recordUsage(agent.id);
                     setActiveModule(null);
                     setSelectedAgentId(agent.id);
+                    setMobileView('chat');
                     setMobileSidebarOpen(false);
                   }}
                   className={`suite-agent-row ${!activeModule && isActive ? 'suite-agent-row--active' : ''}`}
@@ -835,6 +835,7 @@ export default function SuitePage() {
                   type="button"
                   onClick={() => {
                     setActiveModule(item);
+                    setMobileView('chat');
                     setMobileSidebarOpen(false);
                   }}
                   className={`suite-agent-row ${isModuleActive ? 'suite-agent-row--active' : ''}`}
@@ -896,18 +897,18 @@ export default function SuitePage() {
         </aside>
 
         {/* CENTER PANE: Active Agent Chat or Embedded Module */}
-        <main className="suite-main">
+        <main className={`suite-main ${mobileView === 'chat' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}>
           {activeModule ? (
             <>
               <header className="suite-chat-header">
                 <div className="suite-chat-header-left">
                   <button
                     type="button"
-                    onClick={() => setMobileSidebarOpen(true)}
+                    onClick={() => setMobileView('list')}
                     className="suite-icon-btn suite-mobile-menu-btn"
-                    aria-label="Open agents sidebar"
+                    aria-label="Back to agents"
                   >
-                    <Menu size={18} />
+                    <ArrowLeft size={18} />
                   </button>
                   <div className="suite-avatar suite-avatar--md" style={{ backgroundColor: activeModule.color }}>
                     <activeModule.Icon size={16} />
@@ -952,11 +953,11 @@ export default function SuitePage() {
             <div className="suite-chat-header-left">
               <button
                 type="button"
-                onClick={() => setMobileSidebarOpen(true)}
+                onClick={() => setMobileView('list')}
                 className="suite-icon-btn suite-mobile-menu-btn"
-                aria-label="Open agents sidebar"
+                aria-label="Back to agents"
               >
-                <Menu size={18} />
+                <ArrowLeft size={18} />
               </button>
               <AgentAvatar agent={selectedAgent} size="md" />
               <div>
@@ -1087,7 +1088,7 @@ export default function SuitePage() {
 
         {/* RIGHT PANE: NairaTag Agent Suites Showcase */}
         {showRightPanel && (
-          <aside className="suite-right">
+          <aside className={`suite-right ${mobileView === 'suites' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}>
             <div>
               {/* Hero Banner Carousel (3 slides) */}
               {(() => {
@@ -1186,6 +1187,50 @@ export default function SuitePage() {
           </aside>
         )}
       </div>
+
+      {/* Mobile Bottom Tab Bar (< 1024px) */}
+      {mobileView !== 'chat' && (
+        <nav className="suite-mobile-tabs" aria-label="Mobile Navigation">
+          <button
+            type="button"
+            onClick={() => setMobileView('list')}
+            className={`suite-mobile-tab-btn ${mobileView === 'list' ? 'suite-mobile-tab-btn--active' : ''}`}
+          >
+            <MessageSquare size={18} />
+            <span>Chat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('suites')}
+            className={`suite-mobile-tab-btn ${mobileView === 'suites' ? 'suite-mobile-tab-btn--active' : ''}`}
+          >
+            <LayoutGrid size={18} />
+            <span>Agents</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveModule({ id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare });
+              setMobileView('chat');
+            }}
+            className="suite-mobile-tab-btn"
+          >
+            <CheckSquare size={18} />
+            <span>Tasks</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Sign in to view your profile & wallet', color: '#0F172A', Icon: User });
+              setMobileView('chat');
+            }}
+            className="suite-mobile-tab-btn"
+          >
+            <User size={18} />
+            <span>Me</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
