@@ -1297,44 +1297,6 @@ export default function SuitePage() {
                   );
                 })}
               </div>
-
-              {/* Power Up Promo Card */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  borderRadius: 14,
-                  background: '#ffeff2',
-                  padding: '10px 12px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <Rocket size={18} color="#ff2d55" style={{ flexShrink: 0 }} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>Power up {selectedAgent.name}</div>
-                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Unlock more features and rewards.</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveModule({ id: 'claim', href: '/claim#claim', name: 'Upgrade', preview: 'Power up agent', color: '#FF2D55', Icon: Sparkles })}
-                  style={{
-                    borderRadius: 10,
-                    border: 'none',
-                    background: '#ff2d55',
-                    color: '#ffffff',
-                    padding: '6px 12px',
-                    fontSize: 11.5,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
-                >
-                  Upgrade
-                </button>
-              </div>
             </div>
           </aside>
         )}
