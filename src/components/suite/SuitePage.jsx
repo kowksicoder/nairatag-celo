@@ -360,6 +360,25 @@ export default function SuitePage() {
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [profileModalAgent, setProfileModalAgent] = useState(null);
   const [activeStatTab, setActiveStatTab] = useState('tasks'); // 'tasks' | 'connections' | 'users' | 'rating'
+  const [followedIds, setFollowedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nairatag_suite_followed');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFollow = (id) => {
+    setFollowedIds((prev) => {
+      const exists = prev.includes(id);
+      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem('nairatag_suite_followed', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
   const [heroSlide, setHeroSlide] = useState(0);
 
   const HERO_SLIDES = [
@@ -1184,28 +1203,47 @@ export default function SuitePage() {
                   <div style={{ fontSize: 12, color: '#64748b', marginTop: 2, lineHeight: 1.35 }}>
                     {selectedAgent.subtitle}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => navigator.clipboard?.writeText(`https://nairatag.ng/${selectedAgent.name.replace(/^₦/, '')}`)}
-                    style={{
-                      marginTop: 6,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      padding: '3px 8px',
-                      borderRadius: 8,
-                      border: '1px solid #e2e8f0',
-                      background: '#ffffff',
-                      fontSize: 11,
-                      color: '#475569',
-                      cursor: 'pointer',
-                    }}
-                    title="Copy agent link"
-                  >
-                    <LinkIcon size={11} />
-                    <span>nairatag.ng/{selectedAgent.name.replace(/^₦/, '')}</span>
-                    <Copy size={11} color="#94a3b8" />
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard?.writeText(`https://nairatag.ng/${selectedAgent.name.replace(/^₦/, '')}`)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '3px 8px',
+                        borderRadius: 8,
+                        border: '1px solid #e2e8f0',
+                        background: '#ffffff',
+                        fontSize: 11,
+                        color: '#475569',
+                        cursor: 'pointer',
+                      }}
+                      title="Copy agent link"
+                    >
+                      <LinkIcon size={11} />
+                      <span>nairatag.ng/{selectedAgent.name.replace(/^₦/, '')}</span>
+                      <Copy size={11} color="#94a3b8" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleFollow(selectedAgent.id)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        padding: '3px 10px',
+                        borderRadius: 9999,
+                        border: followedIds.includes(selectedAgent.id) ? '1px solid #e2e8f0' : 'none',
+                        background: followedIds.includes(selectedAgent.id) ? '#ffffff' : '#ff2d55',
+                        color: followedIds.includes(selectedAgent.id) ? '#0f172a' : '#ffffff',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {followedIds.includes(selectedAgent.id) ? 'Following' : '+ Follow'}
+                    </button>
+                  </div>
                 </div>
               </div>
 
