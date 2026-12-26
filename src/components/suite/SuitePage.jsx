@@ -300,6 +300,7 @@ export default function SuitePage() {
   const [activeModule, setActiveModule] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
+  const [mentionQuery, setMentionQuery] = useState(null); // string when typing ₦ or @
   const [customMessages, setCustomMessages] = useState(() => {
     try {
       const saved = localStorage.getItem('nairatag_suite_messages');
@@ -1185,17 +1186,88 @@ export default function SuitePage() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Chat Composer */}
-              <div className="suite-composer-wrap">
+              {/* Chat Composer with ₦ / @ Agent Tagging */}
+              <div className="suite-composer-wrap" style={{ position: 'relative' }}>
+                {mentionQuery !== null && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      bottom: '100%',
+                      left: 24,
+                      right: 24,
+                      marginBottom: 8,
+                      maxHeight: 220,
+                      overflowY: 'auto',
+                      borderRadius: 14,
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                      boxShadow: '0 12px 30px rgba(15,23,42,0.12)',
+                      padding: 6,
+                      zIndex: 40,
+                    }}
+                  >
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', padding: '4px 8px' }}>
+                      Tag an agent (₦)
+                    </div>
+                    {allAgents
+                      .filter((a) =>
+                        a.name.toLowerCase().includes(mentionQuery.toLowerCase())
+                      )
+                      .slice(0, 6)
+                      .map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => {
+                            const tag = a.name.startsWith('₦') ? a.name : `₦${a.name.replace(/\s+/g, '')}`;
+                            setInputValue((prev) => prev.replace(/[₦@][^\s]*$/, `${tag} `));
+                            setMentionQuery(null);
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            width: '100%',
+                            padding: '6px 8px',
+                            borderRadius: 10,
+                            border: 'none',
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <AgentAvatar agent={a} size="sm" />
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a' }}>{a.name}</div>
+                            <div style={{ fontSize: 11, color: '#64748b' }}>{a.subtitle}</div>
+                          </div>
+                          <img src="/verified-badge.png" alt="Verified" style={{ width: 13, height: 13 }} />
+                        </button>
+                      ))}
+                  </div>
+                )}
                 <form onSubmit={handleSend} className="suite-composer">
-                  <button type="button" className="suite-composer-plus" title="Attach">
-                    <Plus size={16} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputValue((prev) => `${prev}₦`);
+                      setMentionQuery('');
+                    }}
+                    className="suite-composer-plus"
+                    title="Tag an agent (₦)"
+                  >
+                    <span style={{ fontWeight: 800, fontSize: 13 }}>₦</span>
                   </button>
                   <input
                     type="text"
                     value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder={`Message ${selectedAgent.name}...`}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setInputValue(val);
+                      const match = val.match(/[₦@]([^\s]*)$/);
+                      setMentionQuery(match ? match[1] : null);
+                    }}
+                    placeholder={`Message ${selectedAgent.name} (type ₦ to tag an agent)...`}
                     className="suite-composer-input"
                   />
                   <button type="submit" className="suite-composer-send" title="Send message">
