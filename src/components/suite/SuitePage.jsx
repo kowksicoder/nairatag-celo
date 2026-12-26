@@ -331,7 +331,7 @@ export default function SuitePage() {
       const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem('nairatag_suite_pinned', JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -347,7 +347,7 @@ export default function SuitePage() {
       };
       try {
         localStorage.setItem('nairatag_suite_usage', JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -450,13 +450,13 @@ export default function SuitePage() {
   useEffect(() => {
     try {
       localStorage.setItem('nairatag_suite_selected_agent', selectedAgentId);
-    } catch {}
+    } catch { }
   }, [selectedAgentId]);
 
   useEffect(() => {
     try {
       localStorage.setItem('nairatag_suite_messages', JSON.stringify(customMessages));
-    } catch {}
+    } catch { }
   }, [customMessages]);
 
   const allAgents = useMemo(() => {
@@ -1011,140 +1011,140 @@ export default function SuitePage() {
             </>
           ) : (
             <>
-          {/* Chat Header */}
-          <header className="suite-chat-header">
-            <div className="suite-chat-header-left">
-              <button
-                type="button"
-                onClick={() => setMobileView('list')}
-                className="suite-icon-btn suite-mobile-menu-btn"
-                aria-label="Back to agents"
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <AgentAvatar agent={selectedAgent} size="md" />
-              <div>
-                <div className="suite-chat-title-row">
-                  <h1 className="suite-chat-title">{selectedAgent.name}</h1>
-                  {selectedAgent.verified && (
-                    <img src="/verified-badge.png" alt="Verified" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
-                  )}
-                </div>
-                <p className="suite-chat-subtitle">{selectedAgent.subtitle}</p>
-              </div>
-            </div>
-
-            <div className="suite-chat-actions">
-              <button
-                type="button"
-                onClick={() => setShowRightPanel((v) => !v)}
-                className="suite-icon-btn"
-                title="Toggle Agent Suites panel"
-              >
-                <Monitor size={16} />
-              </button>
-              <button type="button" className="suite-icon-btn" title="Expand">
-                <Maximize2 size={16} />
-              </button>
-              <button type="button" className="suite-icon-btn" title="Share">
-                <Share2 size={16} />
-              </button>
-              <button type="button" className="suite-icon-btn" title="Settings">
-                <Settings size={16} />
-              </button>
-              <a href="/" className="suite-icon-btn" title="Close suite">
-                <X size={16} />
-              </a>
-            </div>
-          </header>
-
-          {/* Chat Transcript */}
-          <div className="suite-transcript">
-            <div className="suite-timestamp">{selectedAgent.time}</div>
-
-            {activeMessages.map((msg) => {
-              if (msg.role === 'user') {
-                return (
-                  <div key={msg.id} className="suite-msg-user-wrap">
-                    <div className="suite-msg-user">{msg.text}</div>
-                  </div>
-                );
-              }
-
-              return (
-                <div key={msg.id} className="suite-msg-agent-wrap">
-                  <AgentAvatar agent={selectedAgent} size="sm" />
-                  <div className="suite-msg-agent-col">
-                    <div className="suite-msg-agent">
-                      <p>{msg.text}</p>
-
-                      {msg.attachment && (
-                        <div className="suite-attachment">
-                          <div className="suite-attachment-left">
-                            <div className="suite-attachment-icon">
-                              <FileText size={16} />
-                            </div>
-                            <div>
-                              <div className="suite-attachment-name">{msg.attachment.name}</div>
-                              <div className="suite-attachment-meta">{msg.attachment.meta}</div>
-                            </div>
-                          </div>
-                          <button type="button" className="suite-icon-btn" title="Download">
-                            <Download size={15} />
-                          </button>
-                        </div>
-                      )}
-
-                      {msg.checklist && (
-                        <ul className="suite-checklist">
-                          {msg.checklist.map((item) => (
-                            <li key={item}>
-                              <CheckCircle2 size={15} color="#10b981" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+              {/* Chat Header */}
+              <header className="suite-chat-header">
+                <div className="suite-chat-header-left">
+                  <button
+                    type="button"
+                    onClick={() => setMobileView('list')}
+                    className="suite-icon-btn suite-mobile-menu-btn"
+                    aria-label="Back to agents"
+                  >
+                    <ArrowLeft size={18} />
+                  </button>
+                  <AgentAvatar agent={selectedAgent} size="md" />
+                  <div>
+                    <div className="suite-chat-title-row">
+                      <h1 className="suite-chat-title">{selectedAgent.name}</h1>
+                      {selectedAgent.verified && (
+                        <img src="/verified-badge.png" alt="Verified" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
                       )}
                     </div>
-
-                    {msg.cta && (
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setShowRightPanel(true)}
-                          className="suite-cta-btn"
-                        >
-                          <Sparkles size={14} color="#ff2d55" />
-                          {msg.cta}
-                          <ChevronRight size={14} color="#94a3b8" />
-                        </button>
-                      </div>
-                    )}
+                    <p className="suite-chat-subtitle">{selectedAgent.subtitle}</p>
                   </div>
                 </div>
-              );
-            })}
-            <div ref={messagesEndRef} />
-          </div>
 
-          {/* Chat Composer */}
-          <div className="suite-composer-wrap">
-            <form onSubmit={handleSend} className="suite-composer">
-              <button type="button" className="suite-composer-plus" title="Attach">
-                <Plus size={16} />
-              </button>
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder={`Message ${selectedAgent.name}...`}
-                className="suite-composer-input"
-              />
-              <button type="submit" className="suite-composer-send" title="Send message">
-                <ArrowUp size={16} />
-              </button>
-            </form>
-          </div>
+                <div className="suite-chat-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowRightPanel((v) => !v)}
+                    className="suite-icon-btn"
+                    title="Toggle Agent Suites panel"
+                  >
+                    <Monitor size={16} />
+                  </button>
+                  <button type="button" className="suite-icon-btn" title="Expand">
+                    <Maximize2 size={16} />
+                  </button>
+                  <button type="button" className="suite-icon-btn" title="Share">
+                    <Share2 size={16} />
+                  </button>
+                  <button type="button" className="suite-icon-btn" title="Settings">
+                    <Settings size={16} />
+                  </button>
+                  <a href="/" className="suite-icon-btn" title="Close suite">
+                    <X size={16} />
+                  </a>
+                </div>
+              </header>
+
+              {/* Chat Transcript */}
+              <div className="suite-transcript">
+                <div className="suite-timestamp">{selectedAgent.time}</div>
+
+                {activeMessages.map((msg) => {
+                  if (msg.role === 'user') {
+                    return (
+                      <div key={msg.id} className="suite-msg-user-wrap">
+                        <div className="suite-msg-user">{msg.text}</div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={msg.id} className="suite-msg-agent-wrap">
+                      <AgentAvatar agent={selectedAgent} size="sm" />
+                      <div className="suite-msg-agent-col">
+                        <div className="suite-msg-agent">
+                          <p>{msg.text}</p>
+
+                          {msg.attachment && (
+                            <div className="suite-attachment">
+                              <div className="suite-attachment-left">
+                                <div className="suite-attachment-icon">
+                                  <FileText size={16} />
+                                </div>
+                                <div>
+                                  <div className="suite-attachment-name">{msg.attachment.name}</div>
+                                  <div className="suite-attachment-meta">{msg.attachment.meta}</div>
+                                </div>
+                              </div>
+                              <button type="button" className="suite-icon-btn" title="Download">
+                                <Download size={15} />
+                              </button>
+                            </div>
+                          )}
+
+                          {msg.checklist && (
+                            <ul className="suite-checklist">
+                              {msg.checklist.map((item) => (
+                                <li key={item}>
+                                  <CheckCircle2 size={15} color="#10b981" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+
+                        {msg.cta && (
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setShowRightPanel(true)}
+                              className="suite-cta-btn"
+                            >
+                              <Sparkles size={14} color="#ff2d55" />
+                              {msg.cta}
+                              <ChevronRight size={14} color="#94a3b8" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Chat Composer */}
+              <div className="suite-composer-wrap">
+                <form onSubmit={handleSend} className="suite-composer">
+                  <button type="button" className="suite-composer-plus" title="Attach">
+                    <Plus size={16} />
+                  </button>
+                  <input
+                    type="text"
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    placeholder={`Message ${selectedAgent.name}...`}
+                    className="suite-composer-input"
+                  />
+                  <button type="submit" className="suite-composer-send" title="Send message">
+                    <ArrowUp size={16} />
+                  </button>
+                </form>
+              </div>
             </>
           )}
         </main>
@@ -1253,6 +1253,66 @@ export default function SuitePage() {
                   );
                 })}
               </div>
+
+              {/* Users List when Users stat tab is active */}
+              {activeStatTab === 'users' && (
+                <div
+                  style={{
+                    borderRadius: 14,
+                    border: '1px solid #e2e8f0',
+                    background: '#ffffff',
+                    padding: 10,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#0f172a', padding: '0 2px' }}>
+                    Active Users ({selectedAgent.usersCount || '1.4k'})
+                  </div>
+                  {[
+                    { handle: '₦segun', role: 'Verified Owner', color: '#FF2D55' },
+                    { handle: '₦ada_celo', role: 'Daily Sender', color: '#7C5CFC' },
+                    { handle: '₦tunde_fx', role: 'Corridor Trader', color: '#10B981' },
+                    { handle: '₦kemi_dev', role: 'Task Creator', color: '#2563EB' },
+                  ].map((u) => (
+                    <div
+                      key={u.handle}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                        padding: '4px 2px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div
+                          style={{
+                            width: 26,
+                            height: 26,
+                            borderRadius: 9999,
+                            background: u.color,
+                            color: '#ffffff',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {u.handle.replace(/^₦/, '').slice(0, 1).toUpperCase()}
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: '#0f172a' }}>{u.handle}</div>
+                          <div style={{ fontSize: 10.5, color: '#64748b' }}>{u.role}</div>
+                        </div>
+                      </div>
+                      <img src="/verified-badge.png" alt="Verified" style={{ width: 13, height: 13 }} />
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Action Rows */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
