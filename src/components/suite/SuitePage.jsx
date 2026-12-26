@@ -1206,16 +1206,6 @@ export default function SuitePage() {
                     <span>nairatag.ng/{selectedAgent.name.replace(/^₦/, '')}</span>
                     <Copy size={11} color="#94a3b8" />
                   </button>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 9999, background: '#dcfce7', color: '#15803d', fontSize: 10, fontWeight: 700, letterSpacing: '0.01em' }}>
-                      <span style={{ width: 5, height: 5, borderRadius: 9999, background: '#22c55e' }} />
-                      Online
-                    </span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 7px', borderRadius: 9999, background: '#e0f2fe', color: '#0369a1', fontSize: 10, fontWeight: 700, letterSpacing: '0.01em' }}>
-                      <ShieldCheck size={11} />
-                      Verified
-                    </span>
-                  </div>
                 </div>
               </div>
 
