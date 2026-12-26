@@ -375,6 +375,23 @@ export default function SuitePage() {
   });
   const [followCounts, setFollowCounts] = useState({});
 
+  useEffect(() => {
+    let mounted = true;
+    if (!selectedAgent?.id) return;
+    getCeloAgentFollowState(selectedAgent.id, walletAddress)
+      .then((res) => {
+        if (!mounted || !res) return;
+        setFollowCounts((prev) => ({ ...prev, [selectedAgent.id]: res.followerCount }));
+        if (res.following) {
+          setFollowedIds((prev) => (prev.includes(selectedAgent.id) ? prev : [...prev, selectedAgent.id]));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [selectedAgent?.id, walletAddress]);
+
   const toggleFollow = async (agent) => {
     const id = typeof agent === 'string' ? agent : agent.id;
     const tag = typeof agent === 'string' ? agent : agent.name;
@@ -1283,10 +1300,10 @@ export default function SuitePage() {
                 }}
               >
                 {[
-                  { id: 'tasks', value: selectedAgent.tasksCount || '128', label: 'Tasks' },
-                  { id: 'connections', value: selectedAgent.connections || '42', label: 'Connections' },
-                  { id: 'users', value: selectedAgent.usersCount || '1.4k', label: 'Users' },
-                  { id: 'rating', value: `★ ${selectedAgent.rating || '4.9'}`, label: 'Rating' },
+                  { id: 'tasks', value: String(selectedAgent.tasksCount ?? 0), label: 'Tasks' },
+                  { id: 'connections', value: String(selectedAgent.connections ?? 0), label: 'Connections' },
+                  { id: 'users', value: String(followCounts[selectedAgent.id] ?? selectedAgent.usersCount ?? 0), label: 'Users' },
+                  { id: 'rating', value: `★ ${selectedAgent.rating ?? '0.0'}`, label: 'Rating' },
                 ].map((stat) => {
                   const isActive = activeStatTab === stat.id;
                   return (
