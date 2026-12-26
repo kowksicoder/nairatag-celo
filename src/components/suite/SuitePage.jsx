@@ -100,6 +100,7 @@ const SUITE_AGENTS = [
     bgTint: 'bg-[#7C5CFC]',
     softBg: 'bg-violet-50',
     verified: true,
+    logo: '/pluggo-logo.png',
     icon: Bot,
     messages: [
       {
@@ -167,6 +168,7 @@ const SUITE_AGENTS = [
     bgTint: 'bg-[#0EA5E9]',
     softBg: 'bg-sky-50',
     verified: true,
+    logo: '/payveri-logo.png',
     icon: ShieldCheck,
     messages: [
       {
@@ -256,6 +258,20 @@ const SUITE_AGENTS = [
 
 function AgentAvatar({ agent, size = 'md' }) {
   const Icon = agent.icon;
+  if (agent.logo) {
+    return (
+      <div
+        className={`suite-avatar suite-avatar--${size}`}
+        style={{ backgroundColor: '#ffffff', padding: 2, overflow: 'hidden' }}
+      >
+        <img
+          src={agent.logo}
+          alt={agent.name}
+          style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit' }}
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={`suite-avatar suite-avatar--${size}`}
