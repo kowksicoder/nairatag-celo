@@ -37,6 +37,11 @@ import {
   Moon,
   Pin,
   SlidersHorizontal,
+  Users,
+  BarChart2,
+  Copy,
+  Link as LinkIcon,
+  Rocket,
 } from 'lucide-react';
 
 const SUITE_AGENTS = [
@@ -1146,64 +1151,189 @@ export default function SuitePage() {
         {/* RIGHT PANE: Selected Agent Profile & Details */}
         {showRightPanel && (
           <aside className={`suite-right ${mobileView === 'suites' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}>
-            <div>
-              {/* Selected Agent Profile Card */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {/* Profile Header */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                <div style={{ position: 'relative', flexShrink: 0 }}>
+                  <AgentAvatar agent={selectedAgent} size="lg" />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      right: -2,
+                      bottom: -2,
+                      width: 12,
+                      height: 12,
+                      borderRadius: 9999,
+                      background: '#22c55e',
+                      border: '2px solid #ffffff',
+                    }}
+                  />
+                </div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>
+                      {selectedAgent.name}
+                    </span>
+                    <img
+                      src="/verified-badge.png"
+                      alt="Verified"
+                      style={{ width: 15, height: 15, objectFit: 'contain' }}
+                    />
+                  </div>
+                  <div style={{ fontSize: 12, color: '#64748b', marginTop: 2, lineHeight: 1.35 }}>
+                    {selectedAgent.subtitle}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(`https://nairatag.ng/${selectedAgent.name.replace(/^₦/, '')}`)}
+                    style={{
+                      marginTop: 6,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '3px 8px',
+                      borderRadius: 8,
+                      border: '1px solid #e2e8f0',
+                      background: '#ffffff',
+                      fontSize: 11,
+                      color: '#475569',
+                      cursor: 'pointer',
+                    }}
+                    title="Copy agent link"
+                  >
+                    <LinkIcon size={11} />
+                    <span>nairatag.ng/{selectedAgent.name.replace(/^₦/, '')}</span>
+                    <Copy size={11} color="#94a3b8" />
+                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 9999, background: '#dcfce7', color: '#15803d', fontSize: 10.5, fontWeight: 600 }}>
+                      <span style={{ width: 6, height: 6, borderRadius: 9999, background: '#22c55e' }} />
+                      Online
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 9999, background: '#e0f2fe', color: '#0369a1', fontSize: 10.5, fontWeight: 600 }}>
+                      Verified
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3-Column Stats Bar */}
               <div
                 style={{
-                  borderRadius: 16,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  borderRadius: 14,
                   border: '1px solid #e2e8f0',
                   background: '#ffffff',
-                  padding: 16,
+                  padding: '10px 8px',
+                  textAlign: 'center',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <AgentAvatar agent={selectedAgent} size="lg" />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
-                        {selectedAgent.name}
-                      </span>
-                      <img
-                        src="/verified-badge.png"
-                        alt="Verified"
-                        style={{ width: 15, height: 15, objectFit: 'contain' }}
-                      />
-                    </div>
-                    <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
-                      {selectedAgent.subtitle}
-                    </div>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{selectedAgent.tasksCount || '128'}</div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>Tasks</div>
+                </div>
+                <div style={{ borderLeft: '1px solid #f1f5f9', borderRight: '1px solid #f1f5f9' }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{selectedAgent.connections || '42'}</div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>Connections</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>★ {selectedAgent.rating || '4.9'}</div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>Rating</div>
+                </div>
+              </div>
+
+              {/* Action Rows */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {[
+                  { id: 'chat', title: 'Chat with agent', sub: 'Start a conversation', Icon: MessageSquare, highlight: true, action: () => { setActiveModule(null); setMobileView('chat'); } },
+                  { id: 'cap', title: 'Capabilities', sub: 'What this agent can do', Icon: Zap, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Agents', preview: 'Capabilities', color: '#0EA5E9', Icon: Bot }); } },
+                  { id: 'tasks', title: 'Tasks', sub: 'Agent activities and requests', Icon: CheckSquare, action: () => { setActiveModule({ id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare }); } },
+                  { id: 'wallet', title: 'Wallet', sub: 'Agent payment identity', Icon: Wallet, action: () => { setActiveModule({ id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet }); } },
+                  { id: 'conn', title: 'Connections', sub: 'Other agents and services', Icon: Users, action: () => { setActiveModule({ id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar }); } },
+                  { id: 'act', title: 'Activity', sub: 'History and transactions', Icon: BarChart2, action: () => { setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Activity', color: '#0F172A', Icon: User }); } },
+                  { id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); } },
+                ].map((row) => {
+                  const RIcon = row.Icon;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={row.action}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: 12,
+                        border: 'none',
+                        background: row.highlight ? '#ffeff2' : 'transparent',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 10,
+                          background: row.highlight ? '#ff2d55' : '#f1f5f9',
+                          color: row.highlight ? '#ffffff' : '#334155',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <RIcon size={15} />
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{row.title}</div>
+                        <div style={{ fontSize: 11, color: '#64748b' }}>{row.sub}</div>
+                      </div>
+                      <ChevronRight size={15} color="#94a3b8" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Power Up Promo Card */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  borderRadius: 14,
+                  background: '#ffeff2',
+                  padding: '10px 12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <Rocket size={18} color="#ff2d55" style={{ flexShrink: 0 }} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>Power up {selectedAgent.name}</div>
+                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Unlock more features and rewards.</div>
                   </div>
                 </div>
-
-                <div
+                <button
+                  type="button"
+                  onClick={() => setActiveModule({ id: 'claim', href: '/claim#claim', name: 'Upgrade', preview: 'Power up agent', color: '#FF2D55', Icon: Sparkles })}
                   style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                    gap: 8,
-                    marginTop: 14,
-                    paddingTop: 14,
-                    borderTop: '1px solid #f1f5f9',
+                    borderRadius: 10,
+                    border: 'none',
+                    background: '#ff2d55',
+                    color: '#ffffff',
+                    padding: '6px 12px',
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    flexShrink: 0,
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Earnings</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#10b981' }}>
-                      {selectedAgent.earnings || '₦245,000'}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Tasks</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
-                      {selectedAgent.tasksCount || '142'}
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Rating</div>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
-                      {selectedAgent.rating || '4.9 ★'}
-                    </div>
-                  </div>
-                </div>
+                  Upgrade
+                </button>
               </div>
             </div>
           </aside>
