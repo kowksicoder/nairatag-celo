@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useWallets } from '@privy-io/react-auth';
 import './SuitePage.css';
 import { listAgentRecords } from '../../services/agentIdentityStore.js';
+import { getCeloAgentFollowState, setCeloAgentFollow } from '../../services/celoAgentFollows.js';
 import {
   Search,
   Plus,
@@ -360,6 +362,9 @@ export default function SuitePage() {
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [profileModalAgent, setProfileModalAgent] = useState(null);
   const [activeStatTab, setActiveStatTab] = useState('tasks'); // 'tasks' | 'connections' | 'users' | 'rating'
+  const { wallets } = useWallets();
+  const walletAddress = wallets?.[0]?.address || '';
+
   const [followedIds, setFollowedIds] = useState(() => {
     try {
       const saved = localStorage.getItem('nairatag_suite_followed');
@@ -368,16 +373,33 @@ export default function SuitePage() {
       return [];
     }
   });
+  const [followCounts, setFollowCounts] = useState({});
 
-  const toggleFollow = (id) => {
+  const toggleFollow = async (agent) => {
+    const id = typeof agent === 'string' ? agent : agent.id;
+    const tag = typeof agent === 'string' ? agent : agent.name;
+    const isFollowing = followedIds.includes(id);
+    const action = isFollowing ? 'unfollow' : 'follow';
+
+    // Optimistic update
     setFollowedIds((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
+      const next = isFollowing ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem('nairatag_suite_followed', JSON.stringify(next));
       } catch {}
       return next;
     });
+
+    if (walletAddress) {
+      try {
+        const res = await setCeloAgentFollow({ action, agentId: id, tag, walletAddress });
+        if (typeof res?.followerCount === 'number') {
+          setFollowCounts((prev) => ({ ...prev, [id]: res.followerCount }));
+        }
+      } catch {
+        // Keep optimistic state if API is unreachable
+      }
+    }
   };
   const [heroSlide, setHeroSlide] = useState(0);
 
@@ -1227,7 +1249,7 @@ export default function SuitePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleFollow(selectedAgent.id)}
+                      onClick={() => toggleFollow(selectedAgent)}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
