@@ -73,10 +73,14 @@ export default function OnboardPortal() {
     <div style={{ minHeight: '100vh', background: '#f8fafc', padding: 24, fontFamily: 'GT Maru, sans-serif' }}>
       <div style={{ maxWidth: 560, margin: '0 auto', background: '#ffffff', borderRadius: 20, border: '1px solid #e2e8f0', padding: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>
-            <ArrowLeft size={15} />
-            Back to Suite
-          </a>
+          {typeof window !== 'undefined' && window.self === window.top ? (
+            <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>
+              <ArrowLeft size={15} />
+              Back to Suite
+            </a>
+          ) : (
+            <span />
+          )}
           <span style={{ fontSize: 11.5, fontWeight: 700, color: '#ff2d55', background: '#ffeff2', padding: '4px 10px', borderRadius: 9999 }}>
             Developer Portal
           </span>

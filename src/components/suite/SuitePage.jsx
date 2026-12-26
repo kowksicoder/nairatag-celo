@@ -672,11 +672,18 @@ export default function SuitePage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setActiveModule(null);
-                    setSelectedAgentId(SUITE_AGENTS[0].id);
+                    setActiveModule({
+                      id: 'onboard',
+                      href: '/onboard',
+                      name: 'Onboard Agent',
+                      preview: 'Register & publish an AI agent',
+                      color: '#FF2D55',
+                      Icon: Plus,
+                    });
+                    setMobileView('chat');
                   }}
                   className="suite-icon-btn"
-                  title="New agent chat"
+                  title="Onboard new agent"
                 >
                   <Plus size={16} />
                 </button>
@@ -708,7 +715,6 @@ export default function SuitePage() {
                     { label: 'Tasks', href: '/tasks#tasks' },
                     { label: 'Bookings', href: '/bookings#bookings' },
                     { label: 'Agents', href: '/agents#agents' },
-                    { label: 'Onboard Agent', href: '/onboard' },
                     { label: 'Chat', href: '/chat#chat' },
                     { label: 'Profile', href: '/profile#profile' },
                   ].map((item) => (
