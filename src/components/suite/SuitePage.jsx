@@ -36,6 +36,7 @@ import {
   Sun,
   Moon,
   Pin,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 const SUITE_AGENTS = [
@@ -332,6 +333,8 @@ export default function SuitePage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [agentFilter, setAgentFilter] = useState('all'); // 'all' | 'claimed' | 'verified' | 'apps'
   const [suiteTheme, setSuiteTheme] = useState('light');
   const [heroSlide, setHeroSlide] = useState(0);
 
@@ -457,15 +460,22 @@ export default function SuitePage() {
   );
 
   const filteredAgents = useMemo(() => {
+    if (agentFilter === 'apps') return [];
+    let list = allAgents;
+    if (agentFilter === 'claimed') {
+      list = list.filter((a) => a.id.startsWith('claimed-'));
+    } else if (agentFilter === 'verified') {
+      list = list.filter((a) => !a.id.startsWith('claimed-') && a.verified);
+    }
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return allAgents;
-    return allAgents.filter(
+    if (!q) return list;
+    return list.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.preview.toLowerCase().includes(q) ||
         a.subtitle.toLowerCase().includes(q)
     );
-  }, [allAgents, searchQuery]);
+  }, [allAgents, searchQuery, agentFilter]);
 
   const activeMessages = useMemo(() => {
     const extra = customMessages[selectedAgent.id] || [];
@@ -660,18 +670,88 @@ export default function SuitePage() {
               )}
             </div>
 
-            {/* Search Input */}
-            <div className="suite-search-wrap">
-              <Search size={14} className="suite-search-icon" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search agents & tasks..."
-                className="suite-search-input"
-              />
-              <kbd className="suite-search-kbd">⌘K</kbd>
+            {/* Search Input + Filter/Sort Button */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, position: 'relative' }}>
+              <div className="suite-search-wrap" style={{ flex: 1, minWidth: 0 }}>
+                <Search size={14} className="suite-search-icon" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search agents..."
+                  className="suite-search-input"
+                  style={{ paddingRight: 36 }}
+                />
+                <kbd className="suite-search-kbd">⌘K</kbd>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilterOpen((v) => !v)}
+                className="suite-icon-btn"
+                title="Filter & sort agents"
+                style={{
+                  border: '1px solid #e2e8f0',
+                  background: agentFilter !== 'all' ? '#ffeff2' : '#ffffff',
+                  color: agentFilter !== 'all' ? '#ff2d55' : '#64748b',
+                  borderRadius: 10,
+                  width: 32,
+                  height: 32,
+                  flexShrink: 0,
+                }}
+              >
+                <SlidersHorizontal size={14} />
+              </button>
+
+              {filterOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: 6,
+                    width: 150,
+                    borderRadius: 12,
+                    border: '1px solid #e2e8f0',
+                    background: '#ffffff',
+                    boxShadow: '0 10px 25px rgba(15,23,42,0.1)',
+                    padding: 6,
+                    zIndex: 50,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2,
+                  }}
+                >
+                  {[
+                    { id: 'all', label: 'All Agents' },
+                    { id: 'claimed', label: 'Claimed ₦Tags' },
+                    { id: 'verified', label: 'Verified Bots' },
+                    { id: 'apps', label: 'App Modules' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setAgentFilter(opt.id);
+                        setFilterOpen(false);
+                      }}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        fontSize: 12,
+                        fontWeight: agentFilter === opt.id ? 700 : 500,
+                        color: agentFilter === opt.id ? '#ff2d55' : '#1e293b',
+                        background: agentFilter === opt.id ? '#ffeff2' : 'transparent',
+                        border: 'none',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
