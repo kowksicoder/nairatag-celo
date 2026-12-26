@@ -1255,7 +1255,7 @@ export default function SuitePage() {
               </div>
 
               {/* Users List when Users stat tab is active */}
-              {activeStatTab === 'users' && (
+              {activeStatTab === 'users' ? (
                 <div
                   style={{
                     borderRadius: 14,
@@ -1312,10 +1312,9 @@ export default function SuitePage() {
                     </div>
                   ))}
                 </div>
-              )}
-
-              {/* Action Rows */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              ) : (
+                /* Action Rows */
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {[
                   { id: 'chat', title: 'Chat with agent', sub: 'Start a conversation', Icon: MessageSquare, highlight: true, action: () => { setActiveModule(null); setMobileView('chat'); } },
                   { id: 'cap', title: 'Capabilities', sub: 'What this agent can do', Icon: Zap, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Agents', preview: 'Capabilities', color: '#0EA5E9', Icon: Bot }); } },
@@ -1369,7 +1368,8 @@ export default function SuitePage() {
                     </button>
                   );
                 })}
-              </div>
+                </div>
+              )}
             </div>
           </aside>
         )}
