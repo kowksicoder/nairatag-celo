@@ -1252,7 +1252,9 @@ export default function SuitePage() {
                   { id: 'wallet', title: 'Wallet', sub: 'Agent payment identity', Icon: Wallet, action: () => { setActiveModule({ id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet }); } },
                   { id: 'conn', title: 'Connections', sub: 'Other agents and services', Icon: Users, action: () => { setActiveModule({ id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar }); } },
                   { id: 'act', title: 'Activity', sub: 'History and transactions', Icon: BarChart2, action: () => { setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Activity', color: '#0F172A', Icon: User }); } },
-                  { id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); } },
+                  ...(selectedAgent.id.startsWith('claimed-')
+                    ? [{ id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); } }]
+                    : []),
                 ].map((row) => {
                   const RIcon = row.Icon;
                   return (
