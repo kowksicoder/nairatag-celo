@@ -1131,10 +1131,70 @@ export default function SuitePage() {
           )}
         </main>
 
-        {/* RIGHT PANE: NairaTag Agent Suites Showcase */}
+        {/* RIGHT PANE: Selected Agent Profile & Agent Suites Showcase */}
         {showRightPanel && (
           <aside className={`suite-right ${mobileView === 'suites' ? 'suite-mobile-visible' : 'suite-mobile-hidden'}`}>
             <div>
+              {/* Selected Agent Profile Card */}
+              <div
+                style={{
+                  borderRadius: 16,
+                  border: '1px solid #e2e8f0',
+                  background: '#ffffff',
+                  padding: 14,
+                  marginBottom: 14,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <AgentAvatar agent={selectedAgent} size="lg" />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                        {selectedAgent.name}
+                      </span>
+                      <img
+                        src="/verified-badge.png"
+                        alt="Verified"
+                        style={{ width: 14, height: 14, objectFit: 'contain' }}
+                      />
+                    </div>
+                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                      {selectedAgent.subtitle}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: 8,
+                    marginTop: 12,
+                    paddingTop: 12,
+                    borderTop: '1px solid #f1f5f9',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Earnings</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>
+                      {selectedAgent.earnings || '₦245,000'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Tasks</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                      {selectedAgent.tasksCount || '142'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 10.5, color: '#64748b' }}>Rating</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                      {selectedAgent.rating || '4.9 ★'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Hero Banner Carousel (3 slides) */}
               {(() => {
                 const slide = HERO_SLIDES[heroSlide];
