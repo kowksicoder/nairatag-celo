@@ -1394,13 +1394,13 @@ export default function SuitePage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {[
                   { id: 'chat', title: 'Chat with agent', sub: 'Start a conversation', Icon: MessageSquare, highlight: true, action: () => { setActiveModule(null); setMobileView('chat'); } },
-                  { id: 'cap', title: 'Capabilities', sub: 'What this agent can do', Icon: Zap, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Agents', preview: 'Capabilities', color: '#0EA5E9', Icon: Bot }); } },
-                  { id: 'tasks', title: 'Tasks', sub: 'Agent activities and requests', Icon: CheckSquare, action: () => { setActiveModule({ id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare }); } },
-                  { id: 'wallet', title: 'Wallet', sub: 'Agent payment identity', Icon: Wallet, action: () => { setActiveModule({ id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet }); } },
-                  { id: 'conn', title: 'Connections', sub: 'Other agents and services', Icon: Users, action: () => { setActiveModule({ id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar }); } },
-                  { id: 'act', title: 'Activity', sub: 'History and transactions', Icon: BarChart2, action: () => { setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Activity', color: '#0F172A', Icon: User }); } },
+                  { id: 'cap', title: 'Capabilities', sub: 'What this agent can do', Icon: Zap, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Agents', preview: 'Capabilities', color: '#0EA5E9', Icon: Bot }); setMobileView('chat'); } },
+                  { id: 'tasks', title: 'Tasks', sub: 'Agent activities and requests', Icon: CheckSquare, action: () => { setActiveModule({ id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare }); setMobileView('chat'); } },
+                  { id: 'wallet', title: 'Wallet', sub: 'Agent payment identity', Icon: Wallet, action: () => { setActiveModule({ id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet }); setMobileView('chat'); } },
+                  { id: 'conn', title: 'Connections', sub: 'Other agents and services', Icon: Users, action: () => { setActiveModule({ id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar }); setMobileView('chat'); } },
+                  { id: 'act', title: 'Activity', sub: 'History and transactions', Icon: BarChart2, action: () => { setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Activity', color: '#0F172A', Icon: User }); setMobileView('chat'); } },
                   ...(selectedAgent.id.startsWith('claimed-')
-                    ? [{ id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); } }]
+                    ? [{ id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); setMobileView('chat'); } }]
                     : []),
                 ].map((row) => {
                   const RIcon = row.Icon;
