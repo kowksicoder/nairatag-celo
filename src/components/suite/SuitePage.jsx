@@ -353,6 +353,7 @@ export default function SuitePage() {
   const [agentFilter, setAgentFilter] = useState('all'); // 'all' | 'claimed' | 'verified' | 'apps'
   const [suiteTheme, setSuiteTheme] = useState('light');
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
+  const [profileModalAgent, setProfileModalAgent] = useState(null);
   const [heroSlide, setHeroSlide] = useState(0);
 
   const HERO_SLIDES = [
@@ -816,7 +817,18 @@ export default function SuitePage() {
                   }}
                   className={`suite-agent-row ${!activeModule && isActive ? 'suite-agent-row--active' : ''}`}
                 >
-                  <AgentAvatar agent={agent} size="md" />
+                  <span
+                    onClick={(e) => {
+                      if (window.innerWidth < 1024) {
+                        e.stopPropagation();
+                        setProfileModalAgent(agent);
+                      }
+                    }}
+                    style={{ display: 'inline-flex', flexShrink: 0 }}
+                    title="View agent profile"
+                  >
+                    <AgentAvatar agent={agent} size="md" />
+                  </span>
                   <div className="suite-agent-row-body">
                     <div className="suite-agent-row-top">
                       <span className="suite-agent-name" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -1197,6 +1209,115 @@ export default function SuitePage() {
           </aside>
         )}
       </div>
+
+      {/* Mobile Agent Profile Modal */}
+      {profileModalAgent && (
+        <div
+          onClick={() => setProfileModalAgent(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 60,
+            background: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 360,
+              borderRadius: 20,
+              background: '#ffffff',
+              padding: 20,
+              boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <AgentAvatar agent={profileModalAgent} size="lg" />
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+                      {profileModalAgent.name}
+                    </span>
+                    <img src="/verified-badge.png" alt="Verified" style={{ width: 15, height: 15 }} />
+                  </div>
+                  <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
+                    {profileModalAgent.subtitle}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileModalAgent(null)}
+                className="suite-icon-btn"
+                aria-label="Close profile"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: 8,
+                marginTop: 16,
+                paddingTop: 14,
+                borderTop: '1px solid #f1f5f9',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, color: '#64748b' }}>Earnings</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#10b981' }}>
+                  {profileModalAgent.earnings || '₦245,000'}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, color: '#64748b' }}>Tasks</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+                  {profileModalAgent.tasksCount || '142'}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, color: '#64748b' }}>Rating</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+                  {profileModalAgent.rating || '4.9 ★'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                recordUsage(profileModalAgent.id);
+                setActiveModule(null);
+                setSelectedAgentId(profileModalAgent.id);
+                setProfileModalAgent(null);
+                setMobileView('chat');
+              }}
+              style={{
+                marginTop: 16,
+                width: '100%',
+                borderRadius: 12,
+                border: 'none',
+                background: '#ff2d55',
+                color: '#ffffff',
+                padding: '10px 14px',
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Message {profileModalAgent.name}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Bottom Tab Bar (< 1024px) */}
       {mobileView !== 'chat' && (
