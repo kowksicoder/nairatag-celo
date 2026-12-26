@@ -151,6 +151,11 @@
   </div>
   <script>
     (function () {
+      if (window.self !== window.top) {
+        var el = document.getElementById('app-splash');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        return;
+      }
       function dismissSplash() {
         var s = document.getElementById('app-splash');
         if (s) {

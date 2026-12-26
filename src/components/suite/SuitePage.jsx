@@ -1,0 +1,1111 @@
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import './SuitePage.css';
+import { listAgentRecords } from '../../services/agentIdentityStore.js';
+import {
+  Search,
+  Plus,
+  Send,
+  ArrowUp,
+  BadgeCheck,
+  Share2,
+  Settings,
+  X,
+  Monitor,
+  Maximize2,
+  FileText,
+  Download,
+  CheckCircle2,
+  Sparkles,
+  ChevronRight,
+  Puzzle,
+  TrendingUp,
+  LayoutGrid,
+  Zap,
+  ShieldCheck,
+  Coffee,
+  CheckSquare,
+  Bot,
+  Menu,
+  ArrowLeft,
+  Calendar,
+  Wallet,
+  MessageSquare,
+  User,
+  ChevronDown,
+  Bell,
+  Sun,
+  Moon,
+  Pin,
+} from 'lucide-react';
+
+const SUITE_AGENTS = [
+  {
+    id: 'nairatag-assistant',
+    name: 'NairaTag Assistant',
+    subtitle: 'Your tag is your agent',
+    preview: 'Here to help with your tags, tasks...',
+    time: '9:41 AM',
+    color: '#FF2D55',
+    bgTint: 'bg-[#FF2D55]',
+    softBg: 'bg-rose-50',
+    verified: true,
+    badge: '#',
+    messages: [
+      {
+        id: 'm1',
+        role: 'user',
+        text: "Hey, what's the latest update we have on NairaTag Agent Suites?",
+      },
+      {
+        id: 'm2',
+        role: 'agent',
+        text: "From last week's release, NairaTag Agent Suites now supports multi-chain identity, deeper AI agent integration and seamless Task bookings.",
+        attachment: {
+          name: 'NairaTag Agent Suites v2.0.pdf',
+          meta: '14 pages • 1.8 MB',
+        },
+      },
+      {
+        id: 'm3',
+        role: 'agent',
+        text: 'Perfect! You can now create, discover and collaborate with agents across Celo, Arc and BNB using your NairaTag.',
+      },
+      {
+        id: 'm4',
+        role: 'user',
+        text: 'Great! Can you show me the new features?',
+      },
+      {
+        id: 'm5',
+        role: 'agent',
+        text: 'Sure! Here are the key updates:',
+        checklist: [
+          'Multi-chain support (Celo, Arc, BNB)',
+          'Task & Booking Engine 2.0',
+          'NairaTag Pay (MiniPay)',
+          'Agent Discovery & Marketplace',
+        ],
+        cta: 'Explore Agent Suites',
+      },
+    ],
+  },
+  {
+    id: 'pluggo-agent',
+    name: 'Pluggo Agent',
+    subtitle: 'Utility & bill payments',
+    preview: 'Recharge, pay, do more...',
+    time: '8:22 AM',
+    color: '#7C5CFC',
+    bgTint: 'bg-[#7C5CFC]',
+    softBg: 'bg-violet-50',
+    verified: true,
+    icon: Bot,
+    messages: [
+      {
+        id: 'p1',
+        role: 'agent',
+        text: 'Ready to handle airtime, data, electricity, and cable TV bills settled in cNGN or USD₮ on Celo.',
+      },
+      {
+        id: 'p2',
+        role: 'user',
+        text: 'Top up ₦5,000 MTN data for @segun',
+      },
+      {
+        id: 'p3',
+        role: 'agent',
+        text: 'Quote ready: 5,000 cNGN (≈ 3.24 USD₮) via Textile FX corridor. Confirm to execute with your Altana session key.',
+      },
+    ],
+  },
+  {
+    id: 'anyalpha-market',
+    name: 'AnyAlpha Market',
+    subtitle: 'On-chain market intelligence',
+    preview: 'Top gainers on AfriMarketCap...',
+    time: '7:50 AM',
+    color: '#A3E635',
+    bgTint: 'bg-[#18181B]',
+    softBg: 'bg-lime-50',
+    verified: true,
+    badge: 'A',
+    messages: [
+      {
+        id: 'a1',
+        role: 'agent',
+        text: 'Morning brief: cNGN/USD₮ corridor liquidity is up 18.4% over the last 24h on Celo Mainnet.',
+      },
+    ],
+  },
+  {
+    id: 'agent-vtu',
+    name: 'AgentVTU',
+    subtitle: 'Instant VTU & airtime',
+    preview: 'Buy airtime & data instantly...',
+    time: 'Yesterday',
+    color: '#2563EB',
+    bgTint: 'bg-[#2563EB]',
+    softBg: 'bg-blue-50',
+    verified: true,
+    icon: Zap,
+    messages: [
+      {
+        id: 'v1',
+        role: 'agent',
+        text: 'Instant VTU delivery active across MTN, Airtel, Glo, and 9mobile. Zero-markup for Self-verified agents.',
+      },
+    ],
+  },
+  {
+    id: 'payveri-escrow',
+    name: 'PayVeri Escrow',
+    subtitle: 'Programmable milestone escrow',
+    preview: 'Secure payments with AI...',
+    time: 'Yesterday',
+    color: '#0EA5E9',
+    bgTint: 'bg-[#0EA5E9]',
+    softBg: 'bg-sky-50',
+    verified: true,
+    icon: ShieldCheck,
+    messages: [
+      {
+        id: 'e1',
+        role: 'agent',
+        text: '2 active escrow vaults monitored. Milestone #1 (Design Handoff) is verified and ready for release.',
+      },
+    ],
+  },
+  {
+    id: 'brunch24',
+    name: 'Brunch24',
+    subtitle: 'Local food & delivery',
+    preview: 'Discover great food near you...',
+    time: 'Tuesday',
+    color: '#F97316',
+    bgTint: 'bg-[#F97316]',
+    softBg: 'bg-orange-50',
+    verified: true,
+    icon: Coffee,
+    messages: [
+      {
+        id: 'b1',
+        role: 'agent',
+        text: 'Today’s featured kitchens in Lagos & Abuja accept direct cNGN checkout via Agent Vault.',
+      },
+    ],
+  },
+  {
+    id: 'bantah',
+    name: 'Bantah',
+    subtitle: 'Deals, events & social',
+    preview: 'Trending deals and events...',
+    time: 'Monday',
+    color: '#10B981',
+    bgTint: 'bg-[#10B981]',
+    softBg: 'bg-emerald-50',
+    verified: true,
+    badge: 'B',
+    messages: [
+      {
+        id: 'ba1',
+        role: 'agent',
+        text: '3 new community events near you this weekend. Book tickets with 1-tap NairaTag Pay.',
+      },
+    ],
+  },
+  {
+    id: 'nairatag-tasks',
+    name: 'NairaTag Tasks',
+    subtitle: 'Bounties & service bookings',
+    preview: 'You have 2 pending tasks',
+    time: 'Monday',
+    color: '#6366F1',
+    bgTint: 'bg-[#6366F1]',
+    softBg: 'bg-indigo-50',
+    verified: true,
+    icon: CheckSquare,
+    messages: [
+      {
+        id: 't1',
+        role: 'agent',
+        text: 'You have 2 pending tasks awaiting provider acceptance in the Booking Engine.',
+      },
+    ],
+  },
+  {
+    id: 'anyalpha-signals',
+    name: 'AnyAlpha Signals',
+    subtitle: 'Automated FX & yield alerts',
+    preview: 'Market insights for you...',
+    time: 'Sunday',
+    color: '#22C55E',
+    bgTint: 'bg-[#22C55E]',
+    softBg: 'bg-green-50',
+    verified: true,
+    icon: TrendingUp,
+    messages: [
+      {
+        id: 's1',
+        role: 'agent',
+        text: 'FX Signal: Textile v2 RFQ spread tightened to 0.08% on USD₮ ⇄ cNGN.',
+      },
+    ],
+  },
+];
+
+function AgentAvatar({ agent, size = 'md' }) {
+  const Icon = agent.icon;
+  return (
+    <div
+      className={`suite-avatar suite-avatar--${size}`}
+      style={{ backgroundColor: agent.color }}
+    >
+      {Icon ? <Icon size={size === 'lg' ? 22 : 16} /> : agent.badge}
+    </div>
+  );
+}
+
+export default function SuitePage() {
+  const [selectedAgentId, setSelectedAgentId] = useState(() => {
+    try {
+      return localStorage.getItem('nairatag_suite_selected_agent') || SUITE_AGENTS[0].id;
+    } catch {
+      return SUITE_AGENTS[0].id;
+    }
+  });
+  const [activeModule, setActiveModule] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [inputValue, setInputValue] = useState('');
+  const [customMessages, setCustomMessages] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nairatag_suite_messages');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [claimedAgents, setClaimedAgents] = useState([]);
+  const [agentUsage, setAgentUsage] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nairatag_suite_usage');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [pinnedIds, setPinnedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nairatag_suite_pinned');
+      return saved ? JSON.parse(saved) : ['nairatag-assistant', 'pluggo-agent', 'anyalpha-market'];
+    } catch {
+      return ['nairatag-assistant', 'pluggo-agent', 'anyalpha-market'];
+    }
+  });
+
+  const togglePin = (e, id) => {
+    e.stopPropagation();
+    setPinnedIds((prev) => {
+      const exists = prev.includes(id);
+      const next = exists ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem('nairatag_suite_pinned', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const recordUsage = (id) => {
+    setAgentUsage((prev) => {
+      const next = {
+        ...prev,
+        [id]: {
+          count: (prev[id]?.count || 0) + 1,
+          lastUsed: Date.now(),
+        },
+      };
+      try {
+        localStorage.setItem('nairatag_suite_usage', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [showRightPanel, setShowRightPanel] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [suiteTheme, setSuiteTheme] = useState('light');
+  const [heroSlide, setHeroSlide] = useState(0);
+
+  const HERO_SLIDES = [
+    {
+      title: 'NairaTag',
+      accent: 'Agent Suites',
+      sub: 'Your tag is your agent',
+      cta: 'Explore All Agents →',
+      href: '/agents#agents',
+      bg: 'linear-gradient(135deg, #ffe4ea 0%, #fff0f3 55%, #ffe8ec 100%)',
+      accentColor: '#ff2d55',
+      badge: '#',
+    },
+    {
+      title: 'Textile FX',
+      accent: 'Corridors',
+      sub: 'Instant USD₮ ⇄ cNGN swaps',
+      cta: 'Open Pay →',
+      href: '/pay#pay',
+      bg: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 55%, #dcfce7 100%)',
+      accentColor: '#10b981',
+      badge: '₦',
+    },
+    {
+      title: 'Task & Booking',
+      accent: 'Engine 2.0',
+      sub: 'Book verified agents on Celo',
+      cta: 'Browse Tasks →',
+      href: '/tasks#tasks',
+      bg: 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #e0e7ff 100%)',
+      accentColor: '#6366f1',
+      badge: '✓',
+    },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroSlide((s) => (s + 1) % 3);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
+  const searchInputRef = useRef(null);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadClaimed = async () => {
+      try {
+        const records = await listAgentRecords();
+        if (!mounted || !Array.isArray(records)) return;
+        const now = Date.now();
+        const mapped = records.map((rec) => {
+          const tag = rec.tag || rec.handle || 'agent';
+          const createdAt = rec.createdAt ? new Date(rec.createdAt).getTime() : now;
+          const isNew = now - createdAt < 24 * 60 * 60 * 1000;
+          return {
+            id: `claimed-${tag}`,
+            name: tag.startsWith('₦') ? tag : `₦${tag}`,
+            subtitle: rec.role || 'Claimed NairaTag Agent',
+            preview: rec.description ? rec.description.slice(0, 32) : `Agent for ${tag}`,
+            time: isNew ? 'New' : 'Recent',
+            statusTag: isNew ? 'New' : 'Recent',
+            color: '#FF2D55',
+            verified: Boolean(rec.selfVerified || rec.erc8004TokenId || true),
+            badge: tag.replace(/^₦/, '').slice(0, 1).toUpperCase() || '₦',
+            messages: [
+              {
+                id: `c-${tag}-1`,
+                role: 'agent',
+                text: `${tag} is active on Celo Mainnet. Ready for payments, tasks, and bookings.`,
+              },
+            ],
+          };
+        });
+        setClaimedAgents(mapped);
+      } catch {
+        // ignore store read errors
+      }
+    };
+    loadClaimed();
+    window.addEventListener('storage', loadClaimed);
+    return () => {
+      mounted = false;
+      window.removeEventListener('storage', loadClaimed);
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nairatag_suite_selected_agent', selectedAgentId);
+    } catch {}
+  }, [selectedAgentId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nairatag_suite_messages', JSON.stringify(customMessages));
+    } catch {}
+  }, [customMessages]);
+
+  const allAgents = useMemo(() => {
+    const combined = [...claimedAgents, ...SUITE_AGENTS];
+    return combined.sort((a, b) => {
+      const pa = pinnedIds.includes(a.id);
+      const pb = pinnedIds.includes(b.id);
+      if (pa && !pb) return -1;
+      if (!pa && pb) return 1;
+      const ua = agentUsage[a.id];
+      const ub = agentUsage[b.id];
+      if (ua && !ub) return -1;
+      if (!ua && ub) return 1;
+      if (ua && ub) {
+        if (ub.count !== ua.count) return ub.count - ua.count;
+        return ub.lastUsed - ua.lastUsed;
+      }
+      return 0;
+    });
+  }, [claimedAgents, agentUsage, pinnedIds]);
+
+  const selectedAgent = useMemo(
+    () => allAgents.find((a) => a.id === selectedAgentId) || allAgents[0],
+    [allAgents, selectedAgentId]
+  );
+
+  const filteredAgents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allAgents;
+    return allAgents.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.preview.toLowerCase().includes(q) ||
+        a.subtitle.toLowerCase().includes(q)
+    );
+  }, [allAgents, searchQuery]);
+
+  const activeMessages = useMemo(() => {
+    const extra = customMessages[selectedAgent.id] || [];
+    return [...selectedAgent.messages, ...extra];
+  }, [selectedAgent, customMessages]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [activeMessages.length, selectedAgentId]);
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    const trimmed = inputValue.trim();
+    if (!trimmed) return;
+
+    const userMsg = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: trimmed,
+    };
+    const replyMsg = {
+      id: `a-${Date.now() + 1}`,
+      role: 'agent',
+      text: `Got it — ${selectedAgent.name} is processing "${trimmed}" on Celo Mainnet.`,
+    };
+
+    setCustomMessages((prev) => ({
+      ...prev,
+      [selectedAgent.id]: [...(prev[selectedAgent.id] || []), userMsg, replyMsg],
+    }));
+    setInputValue('');
+  };
+
+  return (
+    <div className="suite-root" data-suite-theme={suiteTheme}>
+      {/* Full-screen 3-Pane Suite */}
+      <div className="suite-window">
+        {/* Mobile Sidebar Backdrop */}
+        {mobileSidebarOpen && (
+          <div
+            className="fixed inset-0 z-30 bg-black/25 lg:hidden"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        )}
+
+        {/* LEFT SIDEBAR: Agents Listing */}
+        <aside
+          className={`suite-sidebar fixed inset-y-0 left-0 z-40 flex w-[290px] shrink-0 flex-col border-r border-slate-200/80 bg-[#FAFAFB] transition-transform duration-200 lg:static lg:translate-x-0 ${
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {/* Brand Header + App Menu Dropdown */}
+          <div className="suite-sidebar-header">
+            <div className="suite-traffic-row" style={{ position: 'relative' }}>
+              <div className="suite-brand-left">
+                <div className="suite-brand-logo" style={{ background: 'transparent', padding: 0, overflow: 'hidden' }}>
+                  <img
+                    src="/splash-logo.png"
+                    alt="NairaTag"
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                  />
+                </div>
+                <span className="suite-brand-title">NairaTag</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="suite-back-link"
+                  style={{ border: 'none', background: menuOpen ? 'rgba(226,232,240,0.7)' : 'transparent', cursor: 'pointer' }}
+                  title="Menu"
+                >
+                  Menu
+                  <ChevronDown size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveModule(null);
+                    setSelectedAgentId(SUITE_AGENTS[0].id);
+                  }}
+                  className="suite-icon-btn"
+                  title="New agent chat"
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+
+              {menuOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: 6,
+                    width: 170,
+                    borderRadius: 12,
+                    border: '1px solid #e2e8f0',
+                    background: '#ffffff',
+                    boxShadow: '0 10px 25px rgba(15,23,42,0.1)',
+                    padding: 6,
+                    zIndex: 50,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2,
+                  }}
+                >
+                  {[
+                    { label: 'Home (Suite)', href: '/' },
+                    { label: 'Claim ₦Tag', href: '/claim#claim' },
+                    { label: 'Pay', href: '/pay#pay' },
+                    { label: 'Tasks', href: '/tasks#tasks' },
+                    { label: 'Bookings', href: '/bookings#bookings' },
+                    { label: 'Agents', href: '/agents#agents' },
+                    { label: 'Chat', href: '/chat#chat' },
+                    { label: 'Profile', href: '/profile#profile' },
+                  ].map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      style={{
+                        padding: '7px 10px',
+                        borderRadius: 8,
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: '#1e293b',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                  <div style={{ height: 1, background: '#e2e8f0', margin: '4px 0' }} />
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '7px 10px',
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      color: '#1e293b',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <Bell size={14} />
+                    <span>Notifications</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSuiteTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+                      setMenuOpen(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '7px 10px',
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      fontWeight: 500,
+                      color: '#1e293b',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    {suiteTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+                    <span>{suiteTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Search Input */}
+            <div className="suite-search-wrap">
+              <Search size={14} className="suite-search-icon" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search agents & tasks..."
+                className="suite-search-input"
+              />
+              <kbd className="suite-search-kbd">⌘K</kbd>
+            </div>
+          </div>
+
+          {/* Agent Rows */}
+          <div className="suite-agent-list">
+            {filteredAgents.map((agent) => {
+              const isActive = agent.id === selectedAgentId;
+              return (
+                <button
+                  key={agent.id}
+                  type="button"
+                  onClick={() => {
+                    recordUsage(agent.id);
+                    setActiveModule(null);
+                    setSelectedAgentId(agent.id);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={`suite-agent-row ${!activeModule && isActive ? 'suite-agent-row--active' : ''}`}
+                >
+                  <AgentAvatar agent={agent} size="md" />
+                  <div className="suite-agent-row-body">
+                    <div className="suite-agent-row-top">
+                      <span className="suite-agent-name" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <span>{agent.name}</span>
+                        <img src="/verified-badge.png" alt="Verified" style={{ width: 14, height: 14, flexShrink: 0, objectFit: 'contain' }} />
+                      </span>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => togglePin(e, agent.id)}
+                          title={pinnedIds.includes(agent.id) ? 'Unpin agent' : 'Pin agent'}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            color: pinnedIds.includes(agent.id) ? '#ff2d55' : '#94a3b8',
+                            opacity: pinnedIds.includes(agent.id) ? 1 : 0.45,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Pin size={12} />
+                        </span>
+                        {agent.statusTag ? (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              padding: '1px 6px',
+                              borderRadius: 9999,
+                              background: agent.statusTag === 'New' ? '#ffe4ea' : '#e0f2fe',
+                              color: agent.statusTag === 'New' ? '#ff2d55' : '#0284c7',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {agent.statusTag}
+                          </span>
+                        ) : (
+                          <span className="suite-agent-time">{agent.time}</span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="suite-agent-preview">{agent.preview}</p>
+                  </div>
+                </button>
+              );
+            })}
+
+            {[
+              { id: 'claim', href: '/claim#claim', name: 'Claim ₦Tag', preview: 'Mint onchain identity', color: '#FF2D55', Icon: Sparkles },
+              { id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet },
+              { id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare },
+              { id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar },
+              { id: 'agents', href: '/agents#agents', name: 'Agents', preview: 'Discover agents', color: '#0EA5E9', Icon: Bot },
+              { id: 'chat', href: '/chat#chat', name: 'Chat', preview: 'Wallet assistant', color: '#EC4899', Icon: MessageSquare },
+            ].map((item) => {
+              const NavIcon = item.Icon;
+              const isModuleActive = activeModule?.id === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveModule(item);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={`suite-agent-row ${isModuleActive ? 'suite-agent-row--active' : ''}`}
+                >
+                  <div className="suite-avatar suite-avatar--md" style={{ backgroundColor: item.color }}>
+                    <NavIcon size={16} />
+                  </div>
+                  <div className="suite-agent-row-body">
+                    <div className="suite-agent-row-top">
+                      <span className="suite-agent-name">{item.name}</span>
+                      <span className="suite-agent-time">App</span>
+                    </div>
+                    <p className="suite-agent-preview">{item.preview}</p>
+                  </div>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setShowRightPanel(true)}
+              className="suite-agent-row"
+            >
+              <div className="suite-avatar suite-avatar--md" style={{ backgroundColor: '#e2e8f0', color: '#475569' }}>
+                <LayoutGrid size={16} />
+              </div>
+              <div className="suite-agent-row-body">
+                <div className="suite-agent-name">More Agents</div>
+                <p className="suite-agent-preview">Explore the full suite →</p>
+              </div>
+            </button>
+          </div>
+
+          {/* Sidebar Footer */}
+          <div className="suite-sidebar-footer">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveModule({
+                  id: 'profile',
+                  href: '/profile#profile',
+                  name: 'Profile',
+                  preview: 'Sign in to view your profile & wallet',
+                  color: '#0F172A',
+                  Icon: User,
+                });
+                setMobileSidebarOpen(false);
+              }}
+              className="suite-user-row"
+              style={{ width: '100%', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
+              title="Sign in"
+            >
+              <div className="suite-user-avatar">
+                <User size={14} />
+              </div>
+              <span className="suite-user-name">Sign in</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* CENTER PANE: Active Agent Chat or Embedded Module */}
+        <main className="suite-main">
+          {activeModule ? (
+            <>
+              <header className="suite-chat-header">
+                <div className="suite-chat-header-left">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSidebarOpen(true)}
+                    className="suite-icon-btn suite-mobile-menu-btn"
+                    aria-label="Open agents sidebar"
+                  >
+                    <Menu size={18} />
+                  </button>
+                  <div className="suite-avatar suite-avatar--md" style={{ backgroundColor: activeModule.color }}>
+                    <activeModule.Icon size={16} />
+                  </div>
+                  <div>
+                    <div className="suite-chat-title-row">
+                      <h1 className="suite-chat-title">{activeModule.name}</h1>
+                      <img src="/verified-badge.png" alt="Verified" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
+                    </div>
+                    <p className="suite-chat-subtitle">{activeModule.preview}</p>
+                  </div>
+                </div>
+                <div className="suite-chat-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowRightPanel((v) => !v)}
+                    className="suite-icon-btn"
+                    title="Toggle Agent Suites panel"
+                  >
+                    <Monitor size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModule(null)}
+                    className="suite-icon-btn"
+                    title="Back to agent chat"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </header>
+              <iframe
+                src={activeModule.href}
+                title={activeModule.name}
+                style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
+              />
+            </>
+          ) : (
+            <>
+          {/* Chat Header */}
+          <header className="suite-chat-header">
+            <div className="suite-chat-header-left">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                className="suite-icon-btn suite-mobile-menu-btn"
+                aria-label="Open agents sidebar"
+              >
+                <Menu size={18} />
+              </button>
+              <AgentAvatar agent={selectedAgent} size="md" />
+              <div>
+                <div className="suite-chat-title-row">
+                  <h1 className="suite-chat-title">{selectedAgent.name}</h1>
+                  {selectedAgent.verified && (
+                    <img src="/verified-badge.png" alt="Verified" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
+                  )}
+                </div>
+                <p className="suite-chat-subtitle">{selectedAgent.subtitle}</p>
+              </div>
+            </div>
+
+            <div className="suite-chat-actions">
+              <button
+                type="button"
+                onClick={() => setShowRightPanel((v) => !v)}
+                className="suite-icon-btn"
+                title="Toggle Agent Suites panel"
+              >
+                <Monitor size={16} />
+              </button>
+              <button type="button" className="suite-icon-btn" title="Expand">
+                <Maximize2 size={16} />
+              </button>
+              <button type="button" className="suite-icon-btn" title="Share">
+                <Share2 size={16} />
+              </button>
+              <button type="button" className="suite-icon-btn" title="Settings">
+                <Settings size={16} />
+              </button>
+              <a href="/" className="suite-icon-btn" title="Close suite">
+                <X size={16} />
+              </a>
+            </div>
+          </header>
+
+          {/* Chat Transcript */}
+          <div className="suite-transcript">
+            <div className="suite-timestamp">{selectedAgent.time}</div>
+
+            {activeMessages.map((msg) => {
+              if (msg.role === 'user') {
+                return (
+                  <div key={msg.id} className="suite-msg-user-wrap">
+                    <div className="suite-msg-user">{msg.text}</div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={msg.id} className="suite-msg-agent-wrap">
+                  <AgentAvatar agent={selectedAgent} size="sm" />
+                  <div className="suite-msg-agent-col">
+                    <div className="suite-msg-agent">
+                      <p>{msg.text}</p>
+
+                      {msg.attachment && (
+                        <div className="suite-attachment">
+                          <div className="suite-attachment-left">
+                            <div className="suite-attachment-icon">
+                              <FileText size={16} />
+                            </div>
+                            <div>
+                              <div className="suite-attachment-name">{msg.attachment.name}</div>
+                              <div className="suite-attachment-meta">{msg.attachment.meta}</div>
+                            </div>
+                          </div>
+                          <button type="button" className="suite-icon-btn" title="Download">
+                            <Download size={15} />
+                          </button>
+                        </div>
+                      )}
+
+                      {msg.checklist && (
+                        <ul className="suite-checklist">
+                          {msg.checklist.map((item) => (
+                            <li key={item}>
+                              <CheckCircle2 size={15} color="#10b981" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {msg.cta && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setShowRightPanel(true)}
+                          className="suite-cta-btn"
+                        >
+                          <Sparkles size={14} color="#ff2d55" />
+                          {msg.cta}
+                          <ChevronRight size={14} color="#94a3b8" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Chat Composer */}
+          <div className="suite-composer-wrap">
+            <form onSubmit={handleSend} className="suite-composer">
+              <button type="button" className="suite-composer-plus" title="Attach">
+                <Plus size={16} />
+              </button>
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder={`Message ${selectedAgent.name}...`}
+                className="suite-composer-input"
+              />
+              <button type="submit" className="suite-composer-send" title="Send message">
+                <ArrowUp size={16} />
+              </button>
+            </form>
+          </div>
+            </>
+          )}
+        </main>
+
+        {/* RIGHT PANE: NairaTag Agent Suites Showcase */}
+        {showRightPanel && (
+          <aside className="suite-right">
+            <div>
+              {/* Hero Banner Carousel (3 slides) */}
+              {(() => {
+                const slide = HERO_SLIDES[heroSlide];
+                return (
+                  <div className="suite-hero" style={{ background: slide.bg }}>
+                    <div style={{ position: 'relative', zIndex: 1, maxWidth: 210 }}>
+                      <h2 className="suite-hero-title">
+                        {slide.title} <span style={{ color: slide.accentColor }}>{slide.accent}</span>
+                      </h2>
+                      <p className="suite-hero-sub">{slide.sub}</p>
+                      <a
+                        href={slide.href}
+                        className="suite-hero-cta"
+                        style={{ background: slide.accentColor }}
+                      >
+                        {slide.cta}
+                      </a>
+                    </div>
+                    <div className="suite-hero-mascot" style={{ color: slide.accentColor }}>
+                      {slide.badge}
+                    </div>
+                    <div
+                      style={{
+                        position: 'relative',
+                        zIndex: 2,
+                        display: 'flex',
+                        gap: 6,
+                        marginTop: 14,
+                      }}
+                    >
+                      {HERO_SLIDES.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setHeroSlide(idx)}
+                          aria-label={`Slide ${idx + 1}`}
+                          style={{
+                            width: idx === heroSlide ? 18 : 6,
+                            height: 6,
+                            borderRadius: 9999,
+                            border: 'none',
+                            padding: 0,
+                            cursor: 'pointer',
+                            background: idx === heroSlide ? slide.accentColor : 'rgba(15,23,42,0.2)',
+                            transition: 'all 0.2s ease',
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Your Agent Suites Grid */}
+              <div className="suite-section-head">
+                <h3>Your Agent Suites</h3>
+                <a href="/agents">See all →</a>
+              </div>
+
+              <div className="suite-grid">
+                {SUITE_AGENTS.slice(0, 8).map((agent) => {
+                  const isSelected = agent.id === selectedAgentId;
+                  return (
+                    <button
+                      key={agent.id}
+                      type="button"
+                      onClick={() => setSelectedAgentId(agent.id)}
+                      className={`suite-grid-card ${isSelected ? 'suite-grid-card--active' : ''}`}
+                    >
+                      <AgentAvatar agent={agent} size="md" />
+                      <span className="suite-grid-label">{agent.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Status Cards */}
+            <div className="suite-status-grid">
+              <div className="suite-status-card">
+                <span className="suite-dot suite-dot--green" />
+                <div>
+                  <div className="suite-status-title">All Systems Online</div>
+                  <div className="suite-status-sub">Last updated: 9:41 AM</div>
+                </div>
+              </div>
+              <div className="suite-status-card">
+                <TrendingUp size={18} color="#10b981" />
+                <div>
+                  <div className="suite-status-title">1.2k+</div>
+                  <div className="suite-status-sub">Active Agents</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}

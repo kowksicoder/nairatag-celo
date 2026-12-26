@@ -38,13 +38,15 @@ createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 );
 
-// Dismiss splash screen smoothly after initial mount
-setTimeout(() => {
-  const splash = document.getElementById('app-splash');
-  if (splash) {
+// Dismiss splash screen immediately when embedded in /suite iframe, or smoothly after mount
+const splash = document.getElementById('app-splash');
+if (splash && window.self !== window.top) {
+  splash.remove();
+} else if (splash) {
+  setTimeout(() => {
     splash.style.opacity = '0';
     splash.style.visibility = 'hidden';
     splash.style.pointerEvents = 'none';
     setTimeout(() => splash.remove(), 450);
-  }
-}, 450);
+  }, 450);
+}
