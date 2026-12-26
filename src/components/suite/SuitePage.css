@@ -937,4 +937,17 @@
   .suite-mobile-tab-btn--active {
     color: #ff2d55;
   }
+
+  .suite-mobile-only {
+    display: block !important;
+  }
+
+  .suite-mobile-only-flex {
+    display: flex !important;
+  }
+}
+
+.suite-mobile-only,
+.suite-mobile-only-flex {
+  display: none;
 }

@@ -756,6 +756,35 @@ export default function SuitePage() {
 
           {/* Agent Rows */}
           <div className="suite-agent-list">
+            {/* Mobile Promo Banner + Section Header */}
+            <div className="suite-mobile-only" style={{ padding: '4px 4px 10px' }}>
+              <div
+                style={{
+                  borderRadius: 16,
+                  background: 'linear-gradient(135deg, #ffe4ea 0%, #fff0f3 100%)',
+                  border: '1px solid rgba(254, 205, 211, 0.7)',
+                  padding: '14px 16px',
+                  marginBottom: 12,
+                }}
+              >
+                <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.2, color: '#0f172a' }}>
+                  Your tag is <span style={{ color: '#ff2d55' }}>your agent</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: '#475569', marginTop: 4 }}>
+                  Give every Nigerian an AI agent
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
+                <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>Your Agents</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileView('suites')}
+                  style={{ border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600, color: '#64748b', cursor: 'pointer' }}
+                >
+                  See all →
+                </button>
+              </div>
+            </div>
             {filteredAgents.map((agent) => {
               const isActive = agent.id === selectedAgentId;
               return (
@@ -1161,6 +1190,37 @@ export default function SuitePage() {
                     >
                       <AgentAvatar agent={agent} size="md" />
                       <span className="suite-grid-label">{agent.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quick Actions (Mobile Suites View) */}
+            <div className="suite-mobile-only" style={{ marginTop: 18 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Quick Actions</div>
+              <div className="suite-grid">
+                {[
+                  { label: 'Claim Your Tag', color: '#FF2D55', href: '/claim#claim', Icon: Sparkles },
+                  { label: 'Launch Agent', color: '#7C5CFC', href: '/agents#agents', Icon: Bot },
+                  { label: 'Create Task', color: '#10B981', href: '/tasks#tasks', Icon: CheckSquare },
+                  { label: 'Top Up Wallet', color: '#2563EB', href: '/pay#pay', Icon: Wallet },
+                ].map((qa) => {
+                  const QIcon = qa.Icon;
+                  return (
+                    <button
+                      key={qa.label}
+                      type="button"
+                      onClick={() => {
+                        setActiveModule({ id: qa.label, href: qa.href, name: qa.label, preview: qa.label, color: qa.color, Icon: QIcon });
+                        setMobileView('chat');
+                      }}
+                      className="suite-grid-card"
+                    >
+                      <div className="suite-avatar suite-avatar--sm" style={{ backgroundColor: qa.color }}>
+                        <QIcon size={15} />
+                      </div>
+                      <span className="suite-grid-label">{qa.label}</span>
                     </button>
                   );
                 })}
