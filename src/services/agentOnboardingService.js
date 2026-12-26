@@ -50,7 +50,7 @@ export async function registerAgentOnboarding(payload = {}) {
   }
 
   const check = await checkTagAvailability(tag);
-  if (!check.available) {
+  if (!check.available && !(payload.mode === 'first-party' && check.reason === 'Tag is reserved by system.')) {
     throw new Error(check.reason || 'Tag unavailable');
   }
 
@@ -193,4 +193,50 @@ export function getOnboardingStatus(registrationId) {
 
 export async function listPublishedAgents() {
   return listAgentRecords();
+}
+
+export const OFFICIAL_FLAGSHIP_AGENTS = [
+  {
+    name: 'NairaTag Assistant',
+    requestedTag: 'nairatag',
+    category: 'General Assistant',
+    description: 'General-purpose assistant and agent orchestrator on Celo Mainnet.',
+    mode: 'first-party',
+    capabilities: ['orchestration', 'identity', 'corridors', 'tasks'],
+  },
+  {
+    name: 'Pluggo',
+    requestedTag: 'pluggo',
+    category: 'Mobile Services',
+    description: 'Airtime, data, mobile services and payments agent.',
+    mode: 'first-party',
+    capabilities: ['airtime', 'data', 'bills', 'cngn-payments'],
+  },
+  {
+    name: 'AnyAlpha',
+    requestedTag: 'anyalpha',
+    category: 'Crypto Intelligence',
+    description: 'Crypto intelligence, market discovery and analysis agent.',
+    mode: 'first-party',
+    capabilities: ['market-signals', 'analytics', 'discovery'],
+  },
+];
+
+export async function bootstrapOfficialAgents() {
+  const results = [];
+  for (const def of OFFICIAL_FLAGSHIP_AGENTS) {
+    const existing = await getAgentRecord(def.requestedTag).catch(() => null);
+    if (existing) {
+      results.push({ ...existing, tag: def.requestedTag, state: existing.onboardingState || 'PUBLISHED' });
+      continue;
+    }
+    const reg = await registerAgentOnboarding(def);
+    await reserveTagOnboarding(reg.id);
+    await authorizeAgentOnboarding(reg.id, { walletAddress: 'nairatag-admin' });
+    await claimTagOnboarding(reg.id);
+    await verifyAgentOnboarding(reg.id);
+    const published = await publishAgentOnboarding(reg.id);
+    results.push(published);
+  }
+  return results;
 }
