@@ -975,6 +975,7 @@ export default function SuitePage() {
             })}
 
             {[
+              { id: 'instant', href: '/instant', name: 'Instant Agents', preview: 'Embeddable agent widget', color: '#4F46E5', Icon: Rocket },
               { id: 'claim', href: '/claim#claim', name: 'Claim ₦Tag', preview: 'Mint onchain identity', color: '#FF2D55', Icon: Sparkles },
               { id: 'pay', href: '/pay#pay', name: 'Pay', preview: 'Send & swap USD₮ ⇄ cNGN', color: '#10B981', Icon: Wallet },
               { id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare },

@@ -8560,7 +8560,7 @@ export default function App() {
     return <OnboardPortal />;
   }
 
-  if (pathname === '/instant-agents') {
+  if (pathname === '/instant' || pathname === '/instant-agents') {
     return <InstantAgentsConfigurator />;
   }
 
@@ -8576,7 +8576,7 @@ export default function App() {
   const rootHandleMatch = pathname.match(/^\/([a-zA-Z0-9_-]{2,32})$/);
   const RESERVED_APP_ROUTES = new Set([
     'pay', 'tasks', 'agents', 'chat', 'claim', 'rewards', 'profile', 'faq',
-    'bookings', 'services', 'admin', 'api', 'assets', 'agent', 'tag', 'cards', 'suite', 'onboard', 'instant-agents',
+    'bookings', 'services', 'admin', 'api', 'assets', 'agent', 'tag', 'cards', 'suite', 'onboard', 'instant', 'instant-agents',
   ]);
   if (rootHandleMatch && !RESERVED_APP_ROUTES.has(rootHandleMatch[1].toLowerCase())) {
     return <PublicProfilePage rawHandle={rootHandleMatch[1]} type="agent" />;
