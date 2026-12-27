@@ -13,6 +13,7 @@ import BookingMarketplace from './components/bookings/BookingMarketplace.jsx';
 import ChatPaymentWidget from './components/chat/ChatPaymentWidget.jsx';
 import SuitePage from './components/suite/SuitePage.jsx';
 import OnboardPortal from './components/suite/OnboardPortal.jsx';
+import InstantAgentsConfigurator from './components/instant-agents/InstantAgentsConfigurator.jsx';
 import {
   processNairaTagChatMessage,
   isVerificationQuery,
@@ -8559,6 +8560,10 @@ export default function App() {
     return <OnboardPortal />;
   }
 
+  if (pathname === '/instant-agents') {
+    return <InstantAgentsConfigurator />;
+  }
+
   if (agentMatch) {
     return <PublicProfilePage rawHandle={agentMatch[1]} type="agent" />;
   }
@@ -8571,7 +8576,7 @@ export default function App() {
   const rootHandleMatch = pathname.match(/^\/([a-zA-Z0-9_-]{2,32})$/);
   const RESERVED_APP_ROUTES = new Set([
     'pay', 'tasks', 'agents', 'chat', 'claim', 'rewards', 'profile', 'faq',
-    'bookings', 'services', 'admin', 'api', 'assets', 'agent', 'tag', 'cards', 'suite', 'onboard',
+    'bookings', 'services', 'admin', 'api', 'assets', 'agent', 'tag', 'cards', 'suite', 'onboard', 'instant-agents',
   ]);
   if (rootHandleMatch && !RESERVED_APP_ROUTES.has(rootHandleMatch[1].toLowerCase())) {
     return <PublicProfilePage rawHandle={rootHandleMatch[1]} type="agent" />;
