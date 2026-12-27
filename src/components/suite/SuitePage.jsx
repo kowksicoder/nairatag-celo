@@ -360,7 +360,21 @@ export default function SuitePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [agentFilter, setAgentFilter] = useState('all'); // 'all' | 'claimed' | 'verified' | 'apps'
-  const [suiteTheme, setSuiteTheme] = useState('light');
+  const [suiteTheme, setSuiteTheme] = useState(() => {
+    try {
+      return localStorage.getItem('nairatag_theme') || 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', suiteTheme);
+    document.documentElement.classList.toggle('dark', suiteTheme === 'dark');
+    try {
+      localStorage.setItem('nairatag_theme', suiteTheme);
+    } catch {}
+  }, [suiteTheme]);
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [profileModalAgent, setProfileModalAgent] = useState(null);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
