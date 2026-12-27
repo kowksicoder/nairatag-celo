@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Sparkles, ShieldCheck, Globe, Coins, Rocket, Copy, X } from 'lucide-react';
+import { Check, Copy, Link as LinkIcon, Wallet, RefreshCw, X } from 'lucide-react';
 import {
   checkTagAvailability,
   registerAgentOnboarding,
@@ -10,55 +10,28 @@ import {
   publishAgentOnboarding,
 } from '../../src/services/agentOnboardingService.js';
 
-const CAPABILITY_OPTIONS = [
-  'Payments',
-  'Trading',
-  'Customer support',
-  'Travel booking',
-  'Research',
-  'E-commerce',
-  'Data services',
-  'Productivity',
-  'Developer tools',
+const CAPABILITY_PILLS = [
+  { id: 'Tipping', bg: '#FEF3C7', color: '#B45309' },
+  { id: 'Escrow', bg: '#DBEAFE', color: '#1D4ED8' },
+  { id: 'Support', bg: '#EDE9FE', color: '#6D28D9' },
 ];
-
-const CURRENCY_OPTIONS = ['NGN', 'USD', 'GHS', 'EUR', 'CNY'];
 
 export function InstantAgents({
   appId = 'nairatag-default',
   mode = 'inline',
   theme = 'light',
-  features = {
-    profile: true,
-    capabilities: true,
-    endpoints: true,
-    currencies: true,
-    wallets: false,
-  },
+  walletAddress = '0x84412...df8ef',
   onComplete,
   onClose,
 }) {
-  const [step, setStep] = useState(1);
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(1); // 1: Configure, 2: Wallet Approval, 3: Deploying, 4: Live
+  const [tagInput, setTagInput] = useState('dj-tunde');
+  const [availResult, setAvailResult] = useState({ available: true, tag: 'dj-tunde' });
+  const [selectedCaps, setSelectedCaps] = useState(['Tipping', 'Escrow', 'Support']);
+  const [floatAmount, setFloatAmount] = useState(10);
+  const [deployStage, setDeployStage] = useState(0);
+  const [liveAgent, setLiveAgent] = useState(null);
   const [error, setError] = useState('');
-  const [availResult, setAvailResult] = useState(null);
-  const [lifecycle, setLifecycle] = useState(null);
-
-  const [form, setForm] = useState({
-    tag: '',
-    namespace: 'ng',
-    autoAssign: false,
-    name: '',
-    description: '',
-    category: 'General',
-    website: '',
-    capabilities: ['Payments'],
-    customCapability: '',
-    endpointUrl: '',
-    endpointType: 'API',
-    currencies: ['NGN', 'USD'],
-    ownerWallet: '',
-  });
 
   const isDark = theme === 'dark';
   const bg = isDark ? '#0f172a' : '#ffffff';
@@ -66,286 +39,292 @@ export function InstantAgents({
   const text = isDark ? '#f8fafc' : '#0f172a';
   const muted = isDark ? '#94a3b8' : '#64748b';
   const border = isDark ? '#334155' : '#e2e8f0';
+  const primary = '#4F46E5';
 
-  const handleCheckTag = async () => {
-    setError('');
-    setBusy(true);
+  const registrationFee = 5;
+  const totalCost = registrationFee + floatAmount;
+
+  const handleTagChange = async (val) => {
+    const clean = val.replace(/^₦/, '').replace(/\.agent$/i, '');
+    setTagInput(clean);
+    if (!clean.trim()) {
+      setAvailResult(null);
+      return;
+    }
     try {
-      const res = await checkTagAvailability(form.tag);
+      const res = await checkTagAvailability(clean);
       setAvailResult(res);
-    } catch (err) {
-      setError(err?.message || 'Failed to check tag');
-    } finally {
-      setBusy(false);
+    } catch {
+      setAvailResult({ available: false, reason: 'Unavailable' });
     }
   };
 
-  const handleAutoAssign = () => {
-    const generated = `agent_${Math.random().toString(36).slice(2, 7)}`;
-    setForm((f) => ({ ...f, tag: generated, autoAssign: true }));
-    setAvailResult({ available: true, tag: generated });
+  const toggleCap = (cap) => {
+    setSelectedCaps((prev) => (prev.includes(cap) ? prev.filter((c) => c !== cap) : [...prev, cap]));
   };
 
-  const toggleItem = (key, val) => {
-    setForm((f) => {
-      const exists = f[key].includes(val);
-      return {
-        ...f,
-        [key]: exists ? f[key].filter((x) => x !== val) : [...f[key], val],
-      };
-    });
-  };
-
-  const handlePublish = async () => {
+  const handleApproveAndDeploy = async () => {
     setError('');
-    setBusy(true);
+    setStep(3);
+    setDeployStage(1);
     try {
-      const caps = [...form.capabilities];
-      if (form.customCapability.trim()) caps.push(form.customCapability.trim());
-
       const reg = await registerAgentOnboarding({
-        name: form.name || form.tag,
-        requestedTag: form.tag,
-        description: form.description,
-        category: form.category,
+        name: `₦${tagInput}.agent`,
+        requestedTag: tagInput,
+        category: selectedCaps.join(', ') || 'General',
         mode: 'third-party',
-        endpointUrl: form.endpointUrl,
-        ownerWallet: form.ownerWallet || '0x0000000000000000000000000000000000000000',
-        capabilities: caps,
+        ownerWallet: walletAddress,
+        capabilities: selectedCaps,
       });
-
       await reserveTagOnboarding(reg.id);
+      setDeployStage(2);
+
       await authorizeAgentOnboarding(reg.id, {
-        walletAddress: form.ownerWallet || '0x0000000000000000000000000000000000000000',
+        walletAddress,
         signature: `instant-agents:${appId}`,
       });
       const claimed = await claimTagOnboarding(reg.id);
-      const verified = await verifyAgentOnboarding(reg.id);
+      setDeployStage(3);
+
+      await verifyAgentOnboarding(reg.id);
       const published = await publishAgentOnboarding(reg.id);
 
       const result = {
         ...published,
-        canonicalId: `tag:${form.namespace}:${published.tag}`,
-        endpointVerified: Boolean(verified.endpointReachable),
         txHash: claimed.txHash,
+        endpoint: `celo.nairatag.ng/a/${published.tag}`,
+        floatAmount,
       };
-      setLifecycle(result);
+      setLiveAgent(result);
+      setStep(4);
       onComplete?.(result);
     } catch (err) {
-      setError(err?.message || 'Registration failed');
-    } finally {
-      setBusy(false);
+      setError(err?.message || 'Deployment failed');
+      setStep(1);
     }
   };
 
   const cardStyle = {
+    position: 'relative',
     width: '100%',
-    maxWidth: 480,
-    borderRadius: 20,
+    maxWidth: 360,
+    borderRadius: 24,
     background: bg,
     color: text,
     border: `1px solid ${border}`,
-    padding: 22,
-    boxShadow: '0 16px 40px rgba(15, 23, 42, 0.08)',
+    padding: 18,
+    boxShadow: '0 20px 50px rgba(15, 23, 42, 0.1)',
     fontFamily: 'GT Maru, -apple-system, BlinkMacSystemFont, sans-serif',
+    overflow: 'hidden',
   };
 
-  const inputStyle = {
-    width: '100%',
-    padding: '10px 12px',
-    borderRadius: 10,
-    border: `1px solid ${border}`,
-    background: surface,
-    color: text,
-    fontSize: 13.5,
-    outline: 'none',
-    boxSizing: 'border-box',
-  };
+  const headerBar = (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 9999, border: `1px solid ${border}`, background: surface, fontSize: 12, fontWeight: 700 }}>
+        <span>₦</span>
+        <span>Instant Agents</span>
+      </div>
+      {step === 4 ? (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 9999, background: '#10b981', color: '#ffffff', fontSize: 11, fontWeight: 700 }}>
+          ● LIVE
+        </span>
+      ) : (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 9999, background: surface, border: `1px solid ${border}`, fontSize: 11, fontWeight: 600, color: '#6366f1' }}>
+          ● Celo Mainnet
+        </span>
+      )}
+      {mode === 'modal' && onClose && (
+        <button type="button" onClick={onClose} style={{ border: 'none', background: 'transparent', color: muted, cursor: 'pointer' }}>
+          <X size={16} />
+        </button>
+      )}
+    </div>
+  );
 
   const content = (
     <div style={cardStyle}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#ff2d55', background: '#ffeff2', padding: '3px 9px', borderRadius: 9999 }}>
-            Instant Agents
-          </span>
-          <span style={{ fontSize: 11, color: muted }}>TAG Protocol</span>
-        </div>
-        {mode === 'modal' && onClose && (
-          <button type="button" onClick={onClose} style={{ border: 'none', background: 'transparent', color: muted, cursor: 'pointer' }}>
-            <X size={16} />
-          </button>
-        )}
-      </div>
+      {headerBar}
 
-      {lifecycle ? (
+      {/* STEP 1 & 2: CHOOSE & CONFIGURE (+ Wallet Approval Overlay) */}
+      {(step === 1 || step === 2) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Agent Identity Active</h3>
-          <div style={{ padding: 12, borderRadius: 12, background: surface, border: `1px solid ${border}`, fontSize: 12.5 }}>
-            <div><strong>Tag:</strong> ₦{lifecycle.tag}</div>
-            <div><strong>Canonical ID:</strong> {lifecycle.canonicalId}</div>
-            <div><strong>Tx Hash:</strong> {lifecycle.txHash?.slice(0, 18)}...</div>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '14px 0', borderRadius: 16, background: surface, border: `1px solid ${border}` }}>
+            <div style={{ position: 'relative', width: 72, height: 72, borderRadius: 18, background: '#E0E7FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 800, color: primary }}>
+              ₦
+              <span style={{ position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 9999, background: '#10b981', color: '#fff', fontSize: 11, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff' }}>
+                ₦
+              </span>
+            </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {[
-              { label: 'Identity registered', ok: true },
-              { label: 'Profile published', ok: lifecycle.state === 'PUBLISHED' },
-              { label: 'Discovery indexed', ok: lifecycle.state === 'PUBLISHED' },
-              { label: 'Endpoint verified', ok: lifecycle.endpointVerified },
-            ].map((s) => (
-              <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 8, borderRadius: 10, background: surface, fontSize: 12 }}>
-                <CheckCircle2 size={14} color={s.ok ? '#10b981' : '#94a3b8'} />
-                <span>{s.label}</span>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: 12, border: `1px solid ${border}`, background: bg }}>
+            <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, flex: 1 }}>
+              <span style={{ fontWeight: 700, fontSize: 14, color: text }}>₦</span>
+              <input
+                value={tagInput}
+                onChange={(e) => handleTagChange(e.target.value)}
+                style={{ border: 'none', background: 'transparent', color: text, fontSize: 14, fontWeight: 700, outline: 'none', width: '100%' }}
+              />
+              <span style={{ fontSize: 13, color: muted }}>.agent</span>
+            </div>
+            {availResult && (
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 9999, background: availResult.available ? '#dcfce7' : '#fee2e2', color: availResult.available ? '#15803d' : '#b91c1c', flexShrink: 0 }}>
+                {availResult.available ? '✓ Available' : '✕ Taken'}
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {CAPABILITY_PILLS.map((cap) => {
+              const active = selectedCaps.includes(cap.id);
+              return (
+                <button
+                  key={cap.id}
+                  type="button"
+                  onClick={() => toggleCap(cap.id)}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: 8,
+                    border: active ? `1px solid ${cap.color}` : `1px solid ${border}`,
+                    background: active ? cap.bg : surface,
+                    color: active ? cap.color : muted,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {cap.id}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: 12, border: `1px solid ${border}`, background: surface, fontSize: 12 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: muted }}>
+              <Wallet size={14} /> {walletAddress}
+            </span>
+            <span style={{ fontWeight: 700 }}>25.33 USDC</span>
+          </div>
+
+          <div style={{ padding: 12, borderRadius: 14, border: `1px solid ${border}`, background: surface, fontSize: 12.5, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: muted }}>Registration:</span>
+              <strong>${registrationFee}.00</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ color: muted }}>Agent Float:</span>
+              <div style={{ display: 'flex', gap: 4 }}>
+                {[10, 25, 50].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setFloatAmount(amt)}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: 7,
+                      border: floatAmount === amt ? `1px solid ${primary}` : `1px solid ${border}`,
+                      background: floatAmount === amt ? '#EEF2FF' : bg,
+                      color: floatAmount === amt ? primary : text,
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ${amt}
+                  </button>
+                ))}
               </div>
-            ))}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, borderTop: `1px solid ${border}` }}>
+              <span style={{ color: muted }}>Total Cost:</span>
+              <strong>{totalCost.toFixed(2)} USDC</strong>
+            </div>
           </div>
+
+          {error && <div style={{ fontSize: 12, color: '#ef4444' }}>{error}</div>}
+
           <button
             type="button"
-            onClick={() => navigator.clipboard?.writeText(lifecycle.canonicalId)}
-            style={{ padding: '9px 14px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 12.5, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            disabled={!tagInput.trim() || availResult?.available === false}
+            onClick={() => setStep(2)}
+            style={{ width: '100%', padding: '11px 16px', borderRadius: 12, border: 'none', background: primary, color: '#ffffff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
           >
-            <Copy size={13} /> Copy Canonical Identity
+            Create Agent →
           </button>
+
+          {/* STEP 2: WALLET APPROVAL BOTTOM SHEET */}
+          {step === 2 && (
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.5)', display: 'flex', alignItems: 'flex-end', zIndex: 10 }}>
+              <div style={{ width: '100%', borderRadius: '20px 20px 0 0', background: bg, padding: 20, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: muted }}>Confirm in Wallet</div>
+                <div style={{ fontSize: 22, fontWeight: 800 }}>{totalCost.toFixed(2)} USDC</div>
+                <button
+                  type="button"
+                  onClick={handleApproveAndDeploy}
+                  style={{ width: '100%', padding: '11px 16px', borderRadius: 12, border: 'none', background: primary, color: '#ffffff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Approve Transaction...
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  style={{ border: 'none', background: 'transparent', color: muted, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      ) : (
-        <>
-          {/* Progress */}
-          <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} style={{ flex: 1, height: 4, borderRadius: 9999, background: step >= n ? '#ff2d55' : border }} />
-            ))}
+      )}
+
+      {/* STEP 3: MINTING & DEPLOYING */}
+      {step === 3 && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '20px 0', textAlign: 'center' }}>
+          <div style={{ width: 88, height: 88, borderRadius: 9999, border: `4px solid ${primary}`, borderTopColor: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 800, color: primary }}>
+            ₦
+          </div>
+          <div style={{ fontSize: 17, fontWeight: 800 }}>Deploying Agent...</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5, color: muted }}>
+            <div style={{ color: deployStage >= 1 ? '#10b981' : muted }}><Check size={13} style={{ display: 'inline', marginRight: 4 }} /> Tag Reserved</div>
+            <div style={{ color: deployStage >= 2 ? '#10b981' : muted }}><Check size={13} style={{ display: 'inline', marginRight: 4 }} /> Escrow Funded</div>
+            <div style={{ color: deployStage >= 3 ? '#10b981' : primary }}><RefreshCw size={13} style={{ display: 'inline', marginRight: 4 }} /> Launching Endpoint</div>
+          </div>
+          <div style={{ width: '100%', padding: '10px 14px', borderRadius: 12, background: '#A5B4FC', color: '#ffffff', fontSize: 13.5, fontWeight: 700 }}>
+            Loading...
+          </div>
+        </div>
+      )}
+
+      {/* STEP 4: AGENT IS LIVE */}
+      {step === 4 && liveAgent && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+          <div style={{ width: 76, height: 76, borderRadius: 9999, border: '3px solid #10b981', background: '#E0E7FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, fontWeight: 800, color: primary }}>
+            ₦
+          </div>
+          <div style={{ fontSize: 18, fontWeight: 800 }}>₦{liveAgent.tag}.agent</div>
+
+          <div style={{ width: '100%', padding: 10, borderRadius: 12, border: `1px solid ${border}`, background: surface, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <LinkIcon size={13} color={muted} /> {liveAgent.endpoint}
+            </span>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(`https://${liveAgent.endpoint}`)} style={{ border: 'none', background: 'transparent', color: muted, cursor: 'pointer' }}>
+              <Copy size={13} />
+            </button>
           </div>
 
-          {step === 1 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Give your agent an identity.</h3>
-              <p style={{ margin: 0, fontSize: 12.5, color: muted }}>
-                Choose a human-readable tag that applications and people can use to discover your agent.
-              </p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <select
-                  value={form.namespace}
-                  onChange={(e) => setForm({ ...form, namespace: e.target.value })}
-                  style={{ ...inputStyle, width: 90 }}
-                >
-                  <option value="ng">NG</option>
-                  <option value="gh">GH</option>
-                  <option value="us">US</option>
-                  <option value="global">Global</option>
-                </select>
-                <input
-                  placeholder="e.g. PLUGGO"
-                  value={form.tag}
-                  onChange={(e) => {
-                    setForm({ ...form, tag: e.target.value, autoAssign: false });
-                    setAvailResult(null);
-                  }}
-                  style={inputStyle}
-                />
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" onClick={handleCheckTag} disabled={busy || !form.tag} style={{ flex: 1, padding: '8px 12px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
-                  Check Availability
-                </button>
-                <button type="button" onClick={handleAutoAssign} style={{ padding: '8px 12px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
-                  Auto-assign
-                </button>
-              </div>
-              {availResult && (
-                <div style={{ fontSize: 12, color: availResult.available ? '#10b981' : '#ef4444', fontWeight: 600 }}>
-                  {availResult.available ? `✓ ${availResult.tag} is available` : `✕ ${availResult.reason}`}
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={!form.tag}
-                onClick={() => setStep(2)}
-                style={{ marginTop: 6, padding: '10px 14px', borderRadius: 10, border: 'none', background: '#ff2d55', color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}
-              >
-                Continue
-              </button>
-            </div>
-          )}
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 12, border: `1px solid ${border}`, background: surface, fontSize: 12.5 }}>
+            <span style={{ color: muted }}>Float:</span>
+            <strong>${liveAgent.floatAmount}.00 USDC</strong>
+          </div>
 
-          {step === 2 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Tell us about your agent.</h3>
-              <input placeholder="Agent display name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={inputStyle} />
-              <input placeholder="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} style={inputStyle} />
-              {features.endpoints && (
-                <input placeholder="Runtime / MCP Endpoint URL (https://...)" value={form.endpointUrl} onChange={(e) => setForm({ ...form, endpointUrl: e.target.value })} style={inputStyle} />
-              )}
-              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                <button type="button" onClick={() => setStep(1)} style={{ flex: 1, padding: '10px 14px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Back</button>
-                <button type="button" onClick={() => setStep(3)} style={{ flex: 2, padding: '10px 14px', borderRadius: 10, border: 'none', background: '#ff2d55', color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>Continue</button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Capabilities & Currencies</h3>
-              {features.capabilities && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {CAPABILITY_OPTIONS.map((cap) => {
-                    const active = form.capabilities.includes(cap);
-                    return (
-                      <button
-                        key={cap}
-                        type="button"
-                        onClick={() => toggleItem('capabilities', cap)}
-                        style={{ padding: '5px 10px', borderRadius: 9999, border: `1px solid ${active ? '#ff2d55' : border}`, background: active ? '#ffeff2' : surface, color: active ? '#ff2d55' : text, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}
-                      >
-                        {cap}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              {features.currencies && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-                  {CURRENCY_OPTIONS.map((cur) => {
-                    const active = form.currencies.includes(cur);
-                    return (
-                      <button
-                        key={cur}
-                        type="button"
-                        onClick={() => toggleItem('currencies', cur)}
-                        style={{ padding: '5px 10px', borderRadius: 9999, border: `1px solid ${active ? '#10b981' : border}`, background: active ? '#dcfce7' : surface, color: active ? '#15803d' : text, fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}
-                      >
-                        {cur}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                <button type="button" onClick={() => setStep(2)} style={{ flex: 1, padding: '10px 14px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Back</button>
-                <button type="button" onClick={() => setStep(4)} style={{ flex: 2, padding: '10px 14px', borderRadius: 10, border: 'none', background: '#ff2d55', color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>Review</button>
-              </div>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Your agent is ready to be identified.</h3>
-              <div style={{ padding: 12, borderRadius: 12, background: surface, border: `1px solid ${border}`, fontSize: 12.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div><strong>Tag:</strong> {form.namespace}:{form.tag}</div>
-                <div><strong>Name:</strong> {form.name || form.tag}</div>
-                <div><strong>Capabilities:</strong> {form.capabilities.join(', ')}</div>
-                <div><strong>Currencies:</strong> {form.currencies.join(', ')}</div>
-                {form.endpointUrl && <div><strong>Endpoint:</strong> {form.endpointUrl}</div>}
-              </div>
-              {error && <div style={{ fontSize: 12, color: '#ef4444' }}>{error}</div>}
-              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                <button type="button" onClick={() => setStep(3)} style={{ flex: 1, padding: '10px 14px', borderRadius: 10, border: `1px solid ${border}`, background: surface, color: text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Back</button>
-                <button type="button" disabled={busy} onClick={handlePublish} style={{ flex: 2, padding: '10px 14px', borderRadius: 10, border: 'none', background: '#ff2d55', color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                  <Rocket size={15} /> {busy ? 'Publishing...' : 'Register & Publish'}
-                </button>
-              </div>
-            </div>
-          )}
-        </>
+          <a href="/" style={{ width: '100%', padding: '10px 14px', borderRadius: 12, background: primary, color: '#ffffff', fontSize: 13.5, fontWeight: 700, textDecoration: 'none', boxSizing: 'border-box' }}>
+            Open Dashboard
+          </a>
+          <button type="button" onClick={() => setStep(1)} style={{ width: '100%', padding: '9px 14px', borderRadius: 12, border: `1px solid ${border}`, background: bg, color: text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            Add Float
+          </button>
+        </div>
       )}
     </div>
   );
