@@ -1874,6 +1874,14 @@ export default function SuitePage() {
             <span>Agents</span>
           </a>
           <a
+            href="/pay#pay"
+            className="suite-mobile-tab-btn"
+            style={{ textDecoration: 'none' }}
+          >
+            <Send size={18} />
+            <span>Pay</span>
+          </a>
+          <a
             href="/profile#profile"
             className="suite-mobile-tab-btn"
             style={{ textDecoration: 'none' }}
