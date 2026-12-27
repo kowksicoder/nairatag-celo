@@ -1484,7 +1484,7 @@ export default function SuitePage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
-                      Recent Memory ({activeMessages.length})
+                      History
                     </span>
                     <button
                       type="button"
