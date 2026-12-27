@@ -464,6 +464,7 @@ export default function SuitePage() {
             preview: rec.description ? rec.description.slice(0, 32) : `Agent for ${tag}`,
             time: isNew ? 'New' : 'Recent',
             statusTag: isNew ? 'New' : 'Recent',
+            isInstant: Boolean(rec.createdVia === 'instant' || rec.appId),
             color: '#FF2D55',
             verified: Boolean(rec.selfVerified || rec.erc8004TokenId || true),
             badge: tag.replace(/^₦/, '').slice(0, 1).toUpperCase() || '₦',
@@ -934,6 +935,21 @@ export default function SuitePage() {
                         <img src="/verified-badge.png" alt="Verified" style={{ width: 14, height: 14, flexShrink: 0, objectFit: 'contain' }} />
                       </span>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                        {agent.isInstant && (
+                          <span
+                            style={{
+                              fontSize: 9.5,
+                              fontWeight: 700,
+                              padding: '1px 6px',
+                              borderRadius: 9999,
+                              background: '#eef2ff',
+                              color: '#4f46e5',
+                              flexShrink: 0,
+                            }}
+                          >
+                            Instant
+                          </span>
+                        )}
                         <span
                           role="button"
                           tabIndex={0}
@@ -1506,7 +1522,10 @@ export default function SuitePage() {
                   { id: 'conn', title: 'Connections', sub: 'Other agents and services', Icon: Users, action: () => { setActiveModule({ id: 'bookings', href: '/bookings#bookings', name: 'Bookings', preview: 'Schedule services', color: '#F59E0B', Icon: Calendar }); setMobileView('chat'); } },
                   { id: 'act', title: 'Activity', sub: 'History and transactions', Icon: BarChart2, action: () => { setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Activity', color: '#0F172A', Icon: User }); setMobileView('chat'); } },
                   ...(selectedAgent.id.startsWith('claimed-')
-                    ? [{ id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); setMobileView('chat'); } }]
+                    ? [
+                        { id: 'configurator', title: 'Configurator', sub: 'Configure your Instant Agent', Icon: Rocket, action: () => { setActiveModule({ id: 'instant', href: '/instant', name: 'Instant Agents', preview: 'Developer Agent Studio', color: '#4F46E5', Icon: Rocket }); setMobileView('chat'); } },
+                        { id: 'manage', title: 'Manage agent', sub: 'Settings, permissions & more', Icon: Settings, action: () => { setActiveModule({ id: 'agents', href: '/agents#agents', name: 'Manage Agent', preview: 'Settings & permissions', color: '#0EA5E9', Icon: Settings }); setMobileView('chat'); } },
+                      ]
                     : []),
                 ].map((row) => {
                   const RIcon = row.Icon;

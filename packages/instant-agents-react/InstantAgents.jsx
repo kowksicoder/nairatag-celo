@@ -75,6 +75,8 @@ export function InstantAgents({
         mode: 'third-party',
         ownerWallet: walletAddress,
         capabilities: selectedCaps,
+        createdVia: 'instant',
+        appId,
       });
       await reserveTagOnboarding(reg.id);
       setDeployStage(2);
