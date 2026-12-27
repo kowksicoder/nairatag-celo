@@ -602,12 +602,23 @@ export default function SuitePage() {
     setMentionQuery(null);
 
     let replyText = `Got it — ${selectedAgent.name} is processing "${trimmed}" on Celo Mainnet.`;
+    const userMemoryTag = walletAddress ? `wallet ${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : 'your session';
+    const priorHistory = (customMessages[selectedAgent.id] || []).slice(-6).map((m) => ({
+      role: m.role,
+      text: m.text,
+    }));
+
     if (selectedAgent.endpointUrl) {
       try {
         const resp = await fetch(selectedAgent.endpointUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: trimmed, agentTag: selectedAgent.name }),
+          body: JSON.stringify({
+            message: trimmed,
+            agentTag: selectedAgent.name,
+            userWallet: walletAddress || null,
+            history: priorHistory,
+          }),
         });
         if (resp.ok) {
           const data = await resp.json();
@@ -616,8 +627,10 @@ export default function SuitePage() {
           }
         }
       } catch {
-        // Fallback to local response if external endpoint is unreachable
+        // Fallback to memory-aware response if external endpoint is unreachable
       }
+    } else if (priorHistory.length > 0) {
+      replyText = `Remembering ${userMemoryTag} (${priorHistory.length} prior turns): ${selectedAgent.name} received "${trimmed}".`;
     }
 
     const replyMsg = {
@@ -1426,7 +1439,7 @@ export default function SuitePage() {
               >
                 {[
                   { id: 'tasks', value: String(selectedAgent.tasksCount ?? 0), label: 'Tasks' },
-                  { id: 'connections', value: String(selectedAgent.connections ?? 0), label: 'Connections' },
+                  { id: 'history', value: String((customMessages[selectedAgent.id]?.length || 0) + (selectedAgent.messages?.length || 0)), label: 'History' },
                   { id: 'users', value: String(followCounts[selectedAgent.id] ?? selectedAgent.usersCount ?? 0), label: 'Users' },
                   { id: 'rating', value: `★ ${selectedAgent.rating ?? '0.0'}`, label: 'Rating' },
                 ].map((stat) => {
@@ -1456,8 +1469,49 @@ export default function SuitePage() {
                 })}
               </div>
 
-              {/* Users List when Users stat tab is active */}
-              {activeStatTab === 'users' ? (
+              {/* Users List or Chat History when stat tab is active */}
+              {activeStatTab === 'history' ? (
+                <div
+                  style={{
+                    borderRadius: 14,
+                    border: '1px solid #e2e8f0',
+                    background: '#ffffff',
+                    padding: 10,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    maxHeight: 320,
+                    overflowY: 'auto',
+                  }}
+                >
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#0f172a', padding: '0 2px' }}>
+                    Chat History & Memory ({activeMessages.length})
+                  </div>
+                  {walletAddress && (
+                    <div style={{ fontSize: 10.5, color: '#64748b', padding: '4px 6px', borderRadius: 8, background: '#f8fafc' }}>
+                      Remembered User: {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+                    </div>
+                  )}
+                  {activeMessages.slice(-8).map((m) => (
+                    <div
+                      key={m.id}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        background: m.role === 'user' ? '#111827' : '#f1f5f9',
+                        color: m.role === 'user' ? '#ffffff' : '#0f172a',
+                        fontSize: 11.5,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      <strong style={{ fontSize: 10, opacity: 0.75, display: 'block', marginBottom: 2 }}>
+                        {m.role === 'user' ? 'You' : selectedAgent.name}
+                      </strong>
+                      {m.text}
+                    </div>
+                  ))}
+                </div>
+              ) : activeStatTab === 'users' ? (
                 <div
                   style={{
                     borderRadius: 14,
