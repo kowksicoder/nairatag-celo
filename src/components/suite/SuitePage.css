@@ -953,3 +953,13 @@
 .suite-mobile-only-flex {
   display: none;
 }
+
+.suite-desktop-only {
+  display: inline-flex;
+}
+
+@media (max-width: 1023px) {
+  .suite-desktop-only {
+    display: none !important;
+  }
+}
