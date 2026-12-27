@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TAG Protocol Agent Metadata v1.0.0",
+  "type": "object",
+  "required": ["version", "canonicalId", "tag", "namespace", "name", "controller"],
+  "properties": {
+    "version": { "type": "string", "const": "1.0.0" },
+    "canonicalId": { "type": "string", "description": "Stable cross-chain canonical identity (e.g. tag:ng:pluggo)" },
+    "tag": { "type": "string", "description": "Normalized human-readable tag" },
+    "namespace": { "type": "string", "description": "ISO or ecosystem namespace (e.g. ng, gh, us, global)" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "avatar": { "type": "string" },
+    "category": { "type": "string" },
+    "controller": { "type": "string", "description": "Authoritative controller wallet address" },
+    "erc8004TokenId": { "type": ["string", "number", "null"] },
+    "supportedNetworks": { "type": "array", "items": { "type": "integer" } },
+    "supportedCurrencies": { "type": "array", "items": { "type": "string", "description": "ISO 4217 currency codes" } },
+    "capabilities": { "type": "array", "items": { "type": "string" } },
+    "endpoints": {
+      "type": "object",
+      "properties": {
+        "http": { "type": "string" },
+        "mcp": { "type": "string" },
+        "agentCard": { "type": "string" },
+        "website": { "type": "string" }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

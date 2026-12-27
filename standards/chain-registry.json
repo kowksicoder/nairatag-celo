@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "protocol": "TAG Protocol",
+  "chains": {
+    "42220": {
+      "chainId": 42220,
+      "name": "Celo Mainnet",
+      "status": "operational",
+      "rpcUrl": "https://forno.celo.org",
+      "explorerUrl": "https://celoscan.io",
+      "contracts": {
+        "erc8004IdentityRegistry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+        "erc8004ReputationRegistry": "0x8004BAa17C555eb3C924Eb1bc4a41F830ceD9fB2",
+        "selfAgentRegistry": "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+        "altanaKeystore": "0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c"
+      }
+    },
+    "8453": {
+      "chainId": 8453,
+      "name": "Base",
+      "status": "planned",
+      "rpcUrl": "https://mainnet.base.org",
+      "explorerUrl": "https://basescan.org",
+      "contracts": {}
+    },
+    "56": {
+      "chainId": 56,
+      "name": "BNB Smart Chain",
+      "status": "planned",
+      "rpcUrl": "https://bsc-dataseed.binance.org",
+      "explorerUrl": "https://bscscan.com",
+      "contracts": {}
+    }
+  }
+}
