@@ -1476,40 +1476,73 @@ export default function SuitePage() {
                     borderRadius: 14,
                     border: '1px solid #e2e8f0',
                     background: '#ffffff',
-                    padding: 10,
+                    padding: 12,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 8,
-                    maxHeight: 320,
-                    overflowY: 'auto',
                   }}
                 >
-                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#0f172a', padding: '0 2px' }}>
-                    Chat History & Memory ({activeMessages.length})
-                  </div>
-                  {walletAddress && (
-                    <div style={{ fontSize: 10.5, color: '#64748b', padding: '4px 6px', borderRadius: 8, background: '#f8fafc' }}>
-                      Remembered User: {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
-                    </div>
-                  )}
-                  {activeMessages.slice(-8).map((m) => (
-                    <div
-                      key={m.id}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
+                      Recent Memory ({activeMessages.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveModule(null);
+                        setMobileView('chat');
+                      }}
                       style={{
-                        padding: '6px 8px',
-                        borderRadius: 8,
-                        background: m.role === 'user' ? '#111827' : '#f1f5f9',
-                        color: m.role === 'user' ? '#ffffff' : '#0f172a',
-                        fontSize: 11.5,
-                        lineHeight: 1.35,
+                        border: 'none',
+                        background: 'transparent',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: '#ff2d55',
+                        cursor: 'pointer',
                       }}
                     >
-                      <strong style={{ fontSize: 10, opacity: 0.75, display: 'block', marginBottom: 2 }}>
-                        {m.role === 'user' ? 'You' : selectedAgent.name}
-                      </strong>
-                      {m.text}
+                      Open Chat →
+                    </button>
+                  </div>
+                  {walletAddress && (
+                    <div style={{ fontSize: 11, color: '#475569', padding: '5px 8px', borderRadius: 8, background: '#f8fafc', border: '1px solid #f1f5f9' }}>
+                      Linked Identity: <strong>{walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}</strong>
                     </div>
-                  ))}
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 240, overflowY: 'auto' }}>
+                    {activeMessages.slice(-6).map((m) => (
+                      <div
+                        key={m.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          padding: '6px 8px',
+                          borderRadius: 10,
+                          background: '#f8fafc',
+                          border: '1px solid #f1f5f9',
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: 9999,
+                            background: m.role === 'user' ? '#111827' : '#ff2d55',
+                            flexShrink: 0,
+                          }}
+                        />
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: 10.5, fontWeight: 700, color: '#475569' }}>
+                            {m.role === 'user' ? 'You' : selectedAgent.name}
+                          </div>
+                          <div style={{ fontSize: 11.5, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {m.text}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : activeStatTab === 'users' ? (
                 <div
