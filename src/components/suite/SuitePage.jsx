@@ -910,13 +910,6 @@ export default function SuitePage() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
                 <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>Your Agents</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileView('suites')}
-                  style={{ border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600, color: '#64748b', cursor: 'pointer' }}
-                >
-                  See all →
-                </button>
               </div>
             </div>
             {filteredAgents.map((agent) => {
@@ -1736,7 +1729,7 @@ export default function SuitePage() {
         </div>
       )}
 
-      {/* Mobile Agent Profile Modal */}
+      {/* Mobile Agent Profile Slide-in Drawer */}
       {profileModalAgent && (
         <div
           onClick={() => setProfileModalAgent(null)}
@@ -1746,20 +1739,22 @@ export default function SuitePage() {
             zIndex: 60,
             background: 'rgba(15, 23, 42, 0.45)',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
+            justifyContent: 'flex-end',
           }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              width: '100%',
-              maxWidth: 360,
-              borderRadius: 20,
+              width: '86%',
+              maxWidth: 340,
+              height: '100%',
               background: '#ffffff',
               padding: 20,
-              boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              overflowY: 'auto',
+              boxShadow: '-12px 0 32px rgba(15, 23, 42, 0.18)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
