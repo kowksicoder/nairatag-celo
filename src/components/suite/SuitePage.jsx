@@ -548,6 +548,8 @@ export default function SuitePage() {
     let list = allAgents;
     if (agentFilter === 'claimed') {
       list = list.filter((a) => a.id.startsWith('claimed-'));
+    } else if (agentFilter === 'instant') {
+      list = list.filter((a) => Boolean(a.isInstant));
     } else if (agentFilter === 'verified') {
       list = list.filter((a) => !a.id.startsWith('claimed-') && a.verified);
     }
@@ -839,6 +841,7 @@ export default function SuitePage() {
                 >
                   {[
                     { id: 'all', label: 'All Agents' },
+                    { id: 'instant', label: 'Instant Agents' },
                     { id: 'claimed', label: 'Claimed ₦Tags' },
                     { id: 'verified', label: 'Verified Bots' },
                     { id: 'apps', label: 'App Modules' },
