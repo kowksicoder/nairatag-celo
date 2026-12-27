@@ -7204,54 +7204,17 @@ function ArcAppShell() {
       </main>
 
       {/* ───────────────────────────────────────────────────────────────────
-          MOBILE FIXED FOOTER MENU (MATCHING EXACT USER SCREENSHOT STYLE)
-          (Hidden on Chat page per user specification)
+          UNIVERSAL MOBILE FIXED FOOTER MENU (Home, Agents, Pay, Profile, Wallet)
           ─────────────────────────────────────────────────────────────────── */}
-      {mainTab !== 'chat' && mainTab !== 'claim' && (
-        <nav
-          className="mobile-footer-nav"
-          aria-label="Mobile Navigation"
-          style={typeof window !== 'undefined' && window.self !== window.top ? { display: 'none' } : undefined}
-        >
-          {/* 1. Claim (Official Home) */}
-          <button
-            type="button"
-            className={`mobile-footer-item ${mainTab === 'claim' ? 'active' : ''}`}
-            onClick={() => setMainTab('claim')}
-            aria-label="Claim"
-          >
+      {typeof window === 'undefined' || window.self === window.top ? (
+        <nav className="mobile-footer-nav" aria-label="Mobile Navigation">
+          <a href="/" className="mobile-footer-item" style={{ textDecoration: 'none' }} aria-label="Home">
             <div className="mobile-footer-icon-wrap">
-              <Sparkles size={22} strokeWidth={mainTab === 'claim' ? 2.4 : 1.8} />
+              <LayoutGrid size={20} />
             </div>
-            <span className="mobile-footer-label">Claim</span>
-          </button>
+            <span className="mobile-footer-label">Home</span>
+          </a>
 
-          {/* 2. Tasks */}
-          <button
-            type="button"
-            className={`mobile-footer-item ${mainTab === 'tasks' ? 'active' : ''}`}
-            onClick={() => setMainTab('tasks')}
-            aria-label="Tasks"
-          >
-            <div className="mobile-footer-icon-wrap">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={mainTab === 'tasks' ? '2.4' : '1.8'}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="3.5" />
-                <path d="M12 2.5a2 2 0 0 1 2 2v.5a2 2 0 0 0 1.4 1.9l.47.16a2 2 0 0 1 1.25 2.5l-.17.47a2 2 0 0 0 .6 2.3l.36.26a2 2 0 0 1 0 2.8l-.36.26a2 2 0 0 0-.6 2.3l.17.47a2 2 0 0 1-1.25 2.5l-.47.16A2 2 0 0 0 14 21.5v.5a2 2 0 0 1-4 0v-.5a2 2 0 0 0-1.4-1.9l-.47-.16a2 2 0 0 1-1.25-2.5l.17-.47a2 2 0 0 0-.6-2.3l-.36-.26a2 2 0 0 1 0-2.8l.36-.26a2 2 0 0 0 .6-2.3l-.17-.47a2 2 0 0 1 1.25-2.5l.47-.16A2 2 0 0 0 10 5v-.5a2 2 0 0 1 2-2z" />
-              </svg>
-            </div>
-            <span className="mobile-footer-label">Tasks</span>
-          </button>
-
-          {/* 3. Agents (with Purple Pill Badge "8") */}
           <button
             type="button"
             className={`mobile-footer-item ${mainTab === 'agents' ? 'active' : ''}`}
@@ -7259,13 +7222,11 @@ function ArcAppShell() {
             aria-label="Agents"
           >
             <div className="mobile-footer-icon-wrap">
-              <Users size={22} strokeWidth={mainTab === 'agents' ? 2.4 : 1.8} />
-              <span className="mobile-footer-badge badge-purple">8</span>
+              <Bot size={20} />
             </div>
             <span className="mobile-footer-label">Agents</span>
           </button>
 
-          {/* 4. Pay */}
           <button
             type="button"
             className={`mobile-footer-item ${mainTab === 'pay' ? 'active' : ''}`}
@@ -7273,27 +7234,36 @@ function ArcAppShell() {
             aria-label="Pay"
           >
             <div className="mobile-footer-icon-wrap">
-              <Send size={22} strokeWidth={mainTab === 'pay' ? 2.4 : 1.8} />
+              <Send size={20} />
             </div>
             <span className="mobile-footer-label">Pay</span>
           </button>
 
-
-          {/* 5. Chat */}
           <button
             type="button"
-            className={`mobile-footer-item ${mainTab === 'chat' ? 'active' : ''}`}
-            onClick={() => setMainTab('chat')}
-            aria-label="Chat"
+            className={`mobile-footer-item ${mainTab === 'profile' ? 'active' : ''}`}
+            onClick={() => setMainTab('profile')}
+            aria-label="Profile"
           >
             <div className="mobile-footer-icon-wrap">
-              <MessageSquare size={22} strokeWidth={mainTab === 'chat' ? 2.4 : 1.8} />
-              <span className="mobile-footer-badge badge-green" style={{ width: 8, height: 8, padding: 0, minWidth: 8, borderRadius: '50%' }} />
+              <User size={20} />
             </div>
-            <span className="mobile-footer-label">Chat</span>
+            <span className="mobile-footer-label">Profile</span>
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-footer-item ${mainTab === 'pay' ? 'active' : ''}`}
+            onClick={() => setMainTab('pay')}
+            aria-label="Wallet"
+          >
+            <div className="mobile-footer-icon-wrap">
+              <Wallet size={20} />
+            </div>
+            <span className="mobile-footer-label">Wallet</span>
           </button>
         </nav>
-      )}
+      ) : null}
 
       {/* ───────────────────────────────────────────────────────────────────
           MODAL 0: TRANSACTION REVIEW STATE MODAL
