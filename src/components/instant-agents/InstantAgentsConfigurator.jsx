@@ -120,14 +120,30 @@ export default function InstantAgentsConfigurator() {
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>React Integration</span>
-                <button type="button" onClick={copySnippet} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600, color: '#ff2d55', cursor: 'pointer' }}>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>React Embed Snippet</span>
+                <button type="button" onClick={() => copySnippet(reactSnippet)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600, color: '#ff2d55', cursor: 'pointer' }}>
                   {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
               <pre style={{ margin: 0, padding: 12, borderRadius: 12, background: '#0f172a', color: '#e2e8f0', fontSize: 11.5, overflowX: 'auto' }}>
                 {reactSnippet}
               </pre>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>HTML / Web Component Embed</span>
+                <button type="button" onClick={() => copySnippet(htmlSnippet)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600, color: '#ff2d55', cursor: 'pointer' }}>
+                  <Copy size={13} /> Copy
+                </button>
+              </div>
+              <pre style={{ margin: 0, padding: 12, borderRadius: 12, background: '#0f172a', color: '#e2e8f0', fontSize: 11.5, overflowX: 'auto' }}>
+                {htmlSnippet}
+              </pre>
+            </div>
+
+            <div style={{ padding: 10, borderRadius: 12, background: '#f1f5f9', fontSize: 11.5, color: '#475569' }}>
+              <strong>Ownership Rule:</strong> Embedding via <code>appId="{appId}"</code> records your platform as the <em>Application Publisher</em>, while the end-user&apos;s wallet remains the authoritative <em>Agent Owner</em>.
             </div>
           </div>
 
