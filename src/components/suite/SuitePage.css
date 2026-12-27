@@ -238,14 +238,16 @@
 
 .suite-agent-list,
 .suite-transcript,
-.suite-right {
+.suite-right,
+.suite-history-list {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
 .suite-agent-list::-webkit-scrollbar,
 .suite-transcript::-webkit-scrollbar,
-.suite-right::-webkit-scrollbar {
+.suite-right::-webkit-scrollbar,
+.suite-history-list::-webkit-scrollbar {
   display: none;
 }
 

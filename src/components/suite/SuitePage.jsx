@@ -1509,7 +1509,7 @@ export default function SuitePage() {
                       Linked Identity: <strong>{walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}</strong>
                     </div>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 240, overflowY: 'auto' }}>
+                  <div className="suite-history-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 240, overflowY: 'auto' }}>
                     {activeMessages.slice(-6).map((m) => (
                       <div
                         key={m.id}
