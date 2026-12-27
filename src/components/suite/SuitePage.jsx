@@ -44,6 +44,7 @@ import {
   Copy,
   Link as LinkIcon,
   Rocket,
+  History,
 } from 'lucide-react';
 
 const SUITE_AGENTS = [
@@ -362,7 +363,8 @@ export default function SuitePage() {
   const [suiteTheme, setSuiteTheme] = useState('light');
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'suites'
   const [profileModalAgent, setProfileModalAgent] = useState(null);
-  const [activeStatTab, setActiveStatTab] = useState('tasks'); // 'tasks' | 'connections' | 'users' | 'rating'
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
+  const [activeStatTab, setActiveStatTab] = useState('tasks'); // 'tasks' | 'history' | 'users' | 'rating'
   const { wallets } = useWallets();
   const walletAddress = wallets?.[0]?.address || '';
 
@@ -1148,36 +1150,48 @@ export default function SuitePage() {
                     <ArrowLeft size={18} />
                   </button>
                   <AgentAvatar agent={selectedAgent} size="md" />
-                  <div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="suite-chat-title-row">
-                      <h1 className="suite-chat-title">{selectedAgent.name}</h1>
+                      <h1 className="suite-chat-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {selectedAgent.name}
+                      </h1>
                       {selectedAgent.verified && (
-                        <img src="/verified-badge.png" alt="Verified" style={{ width: 16, height: 16, flexShrink: 0, objectFit: 'contain' }} />
+                        <img src="/verified-badge.png" alt="Verified" style={{ width: 15, height: 15, flexShrink: 0, objectFit: 'contain' }} />
                       )}
                     </div>
-                    <p className="suite-chat-subtitle">{selectedAgent.subtitle}</p>
+                    <p className="suite-chat-subtitle" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {selectedAgent.subtitle}
+                    </p>
                   </div>
                 </div>
 
                 <div className="suite-chat-actions">
                   <button
                     type="button"
+                    onClick={() => setMobileHistoryOpen(true)}
+                    className="suite-icon-btn suite-mobile-only-flex"
+                    title="Chat History"
+                  >
+                    <History size={17} />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setShowRightPanel((v) => !v)}
-                    className="suite-icon-btn"
+                    className="suite-icon-btn suite-desktop-only"
                     title="Toggle Agent Suites panel"
                   >
                     <Monitor size={16} />
                   </button>
-                  <button type="button" className="suite-icon-btn" title="Expand">
+                  <button type="button" className="suite-icon-btn suite-desktop-only" title="Expand">
                     <Maximize2 size={16} />
                   </button>
-                  <button type="button" className="suite-icon-btn" title="Share">
+                  <button type="button" className="suite-icon-btn suite-desktop-only" title="Share">
                     <Share2 size={16} />
                   </button>
-                  <button type="button" className="suite-icon-btn" title="Settings">
+                  <button type="button" className="suite-icon-btn suite-desktop-only" title="Settings">
                     <Settings size={16} />
                   </button>
-                  <a href="/" className="suite-icon-btn" title="Close suite">
+                  <a href="/" className="suite-icon-btn suite-desktop-only" title="Close suite">
                     <X size={16} />
                   </a>
                 </div>
@@ -1666,6 +1680,61 @@ export default function SuitePage() {
           </aside>
         )}
       </div>
+
+      {/* Mobile History Slide-in Drawer */}
+      {mobileHistoryOpen && (
+        <div
+          onClick={() => setMobileHistoryOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 65,
+            background: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '84%',
+              maxWidth: 320,
+              height: '100%',
+              background: '#ffffff',
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              boxShadow: '-12px 0 32px rgba(15, 23, 42, 0.16)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>History</span>
+              <button type="button" onClick={() => setMobileHistoryOpen(false)} className="suite-icon-btn" aria-label="Close history">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="suite-history-list" style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {activeMessages.map((m) => (
+                <div
+                  key={m.id}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 10,
+                    background: '#f8fafc',
+                    border: '1px solid #f1f5f9',
+                  }}
+                >
+                  <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b', marginBottom: 2 }}>
+                    {m.role === 'user' ? 'You' : selectedAgent.name}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#0f172a', lineHeight: 1.4 }}>{m.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Agent Profile Modal */}
       {profileModalAgent && (
