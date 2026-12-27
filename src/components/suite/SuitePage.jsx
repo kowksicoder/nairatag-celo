@@ -1857,44 +1857,38 @@ export default function SuitePage() {
       {/* Mobile Bottom Tab Bar (< 1024px) */}
       {mobileView !== 'chat' && (
         <nav className="suite-mobile-tabs" aria-label="Mobile Navigation">
-          <button
-            type="button"
-            onClick={() => setMobileView('list')}
+          <a
+            href="/"
             className={`suite-mobile-tab-btn ${mobileView === 'list' ? 'suite-mobile-tab-btn--active' : ''}`}
-          >
-            <MessageSquare size={18} />
-            <span>Chat</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileView('suites')}
-            className={`suite-mobile-tab-btn ${mobileView === 'suites' ? 'suite-mobile-tab-btn--active' : ''}`}
+            style={{ textDecoration: 'none' }}
           >
             <LayoutGrid size={18} />
-            <span>Agents</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveModule({ id: 'tasks', href: '/tasks#tasks', name: 'Tasks', preview: 'Bounties & tasks', color: '#6366F1', Icon: CheckSquare });
-              setMobileView('chat');
-            }}
+            <span>Home</span>
+          </a>
+          <a
+            href="/agents#agents"
             className="suite-mobile-tab-btn"
+            style={{ textDecoration: 'none' }}
           >
-            <CheckSquare size={18} />
-            <span>Tasks</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveModule({ id: 'profile', href: '/profile#profile', name: 'Profile', preview: 'Sign in to view your profile & wallet', color: '#0F172A', Icon: User });
-              setMobileView('chat');
-            }}
+            <Bot size={18} />
+            <span>Agents</span>
+          </a>
+          <a
+            href="/profile#profile"
             className="suite-mobile-tab-btn"
+            style={{ textDecoration: 'none' }}
           >
             <User size={18} />
-            <span>Me</span>
-          </button>
+            <span>Profile</span>
+          </a>
+          <a
+            href="/pay#pay"
+            className="suite-mobile-tab-btn"
+            style={{ textDecoration: 'none' }}
+          >
+            <Wallet size={18} />
+            <span>Wallet</span>
+          </a>
         </nav>
       )}
     </div>
