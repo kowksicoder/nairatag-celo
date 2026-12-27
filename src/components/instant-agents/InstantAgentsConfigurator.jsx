@@ -13,6 +13,7 @@ export default function InstantAgentsConfigurator() {
     currencies: true,
     wallets: false,
   });
+  const [activeStudioTab, setActiveStudioTab] = useState('configure'); // 'create' | 'configure' | 'embed'
   const [copied, setCopied] = useState(false);
 
   const reactSnippet = `<InstantAgents
@@ -22,22 +23,58 @@ export default function InstantAgentsConfigurator() {
   features={${JSON.stringify(features)}}
 />`;
 
-  const copySnippet = () => {
-    navigator.clipboard?.writeText(reactSnippet);
+  const htmlSnippet = `<div id="instant-agents"></div>
+<script
+  src="https://celo.nairatag.ng/instant-agents-loader.js"
+  data-app-id="${appId}"
+  data-theme="${theme}"
+  data-mode="${mode}"
+></script>`;
+
+  const copySnippet = (text = reactSnippet) => {
+    navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
+
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '24px 16px', fontFamily: 'GT Maru, sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: '#f8fafc', padding: isEmbedded ? '16px' : '24px 16px', fontFamily: 'GT Maru, sans-serif' }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>
-            <ArrowLeft size={15} /> Back to Suite
-          </a>
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#ff2d55', background: '#ffeff2', padding: '4px 10px', borderRadius: 9999 }}>
-            Instant Agents Configurator
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
+          {!isEmbedded ? (
+            <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>
+              <ArrowLeft size={15} /> Back to Suite
+            </a>
+          ) : (
+            <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>Developer Agent Creation Studio</span>
+          )}
+          <div style={{ display: 'inline-flex', gap: 4, background: '#e2e8f0', padding: 4, borderRadius: 12 }}>
+            {[
+              { id: 'create', label: 'Create' },
+              { id: 'configure', label: 'Configure' },
+              { id: 'embed', label: 'Embed' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveStudioTab(t.id)}
+                style={{
+                  border: 'none',
+                  borderRadius: 9,
+                  padding: '6px 14px',
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: activeStudioTab === t.id ? '#ffffff' : 'transparent',
+                  color: activeStudioTab === t.id ? '#0f172a' : '#475569',
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, alignItems: 'start' }}>
